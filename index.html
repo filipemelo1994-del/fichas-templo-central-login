@@ -175,7 +175,7 @@ details.vmaq .body{padding:0 14px 14px}
 #etqPrev{margin:10px auto;border:1px dashed var(--bd);background:#fff;padding:0;max-width:100%}
 #etqPrev canvas{width:100%;height:100%;display:block}
 #etqModal .opt{display:flex;align-items:center;gap:8px;margin-top:8px}
-#etqModal .opt input[type=text]{flex:1;padding:9px}
+#etqModal .opt input[type=text],#etqModal .opt textarea{flex:1;padding:9px;width:100%;font:inherit;border:1.5px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);box-sizing:border-box;resize:vertical}
 #etqModal .opt input[type=checkbox]{width:20px;height:20px;flex:none}
 /* animação da tela de entrada */
 @keyframes logoIn{0%{opacity:0;transform:scale(.55) rotate(-8deg)}60%{opacity:1;transform:scale(1.08) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
@@ -255,10 +255,18 @@ details.vmaq .body{padding:0 14px 14px}
     </div>
     <label class="l" style="margin-top:10px">Tamanho do texto <span id="etqFsTxt"></span></label>
     <input type="range" id="etqFs" min="70" max="160" step="5" oninput="etqDesenhar()" style="width:100%">
+    <div class="row" style="gap:8px;margin-top:10px;align-items:flex-end">
+      <div style="flex:1"><label class="l" style="margin-top:0">Direção do texto</label><select id="etqOrient" onchange="etqDesenhar()"><option value="h">Horizontal</option><option value="v">Vertical (↑ de baixo para cima)</option><option value="vd">Vertical (↓ de cima para baixo)</option></select></div>
+      <label class="opt" style="margin:0 0 10px;font-size:14px;white-space:nowrap"><input type="checkbox" id="etqShQr" onchange="etqDesenhar()">QR code</label>
+    </div>
     <div class="opt"><input type="checkbox" id="etqShId" onchange="etqDesenhar()"><input type="text" id="etqTId" oninput="etqDesenhar()" placeholder="ID"></div>
-    <div class="opt"><input type="checkbox" id="etqShCong" onchange="etqDesenhar()"><input type="text" id="etqTCong" oninput="etqDesenhar()" placeholder="Congregação"></div>
-    <div class="opt"><input type="checkbox" id="etqShMod" onchange="etqDesenhar()"><input type="text" id="etqTMod" oninput="etqDesenhar()" placeholder="Marca / modelo"></div>
+    <div class="opt"><input type="checkbox" id="etqShCong" onchange="etqDesenhar()"><textarea rows="2" id="etqTCong" oninput="etqDesenhar()" placeholder="Congregação"></textarea></div>
+    <div class="opt"><input type="checkbox" id="etqShMod" onchange="etqDesenhar()"><textarea rows="2" id="etqTMod" oninput="etqDesenhar()" placeholder="Marca / modelo"></textarea></div>
     <div class="opt"><input type="checkbox" id="etqShData" onchange="etqDesenhar()"><input type="text" id="etqTData" oninput="etqDesenhar()" placeholder="Data"></div>
+    <label class="l" style="margin-top:12px">Blocos de texto extras <small style="color:var(--mut)">(deixe vazio para não imprimir; use Enter para quebrar linha)</small></label>
+    <div class="opt"><textarea rows="2" id="etqTX1" oninput="etqDesenhar()" placeholder="Texto extra 1 (ex.: endereço, setor)"></textarea></div>
+    <div class="opt"><textarea rows="2" id="etqTX2" oninput="etqDesenhar()" placeholder="Texto extra 2 (ex.: observação)"></textarea></div>
+    <div class="opt"><textarea rows="2" id="etqTX3" oninput="etqDesenhar()" placeholder="Texto extra 3 (ex.: telefone, responsável)"></textarea></div>
     <details style="margin-top:10px"><summary style="font-size:13px;color:var(--mut)">Ajustes da impressora</summary>
       <div class="row" style="gap:8px;margin-top:8px;align-items:center">
         <div style="flex:1"><label class="l" style="margin-top:0">Espaço entre etiquetas (mm)</label><input id="etqGap" type="number" inputmode="decimal" step="0.5" onchange="etqSalvarCfg()"></div>
@@ -1515,8 +1523,10 @@ $('#qrIdInput').addEventListener('keydown',e=>{if(e.key==='Enter')buscarParaQr()
    Preencha BUSCA_TEC_URL com a URL da função "buscaTecnica" depois do deploy.
 ======================================================== */
 const BUSCA_TEC_URL='';
-const APP_VERSAO='2026-11-19';
+const APP_VERSAO='2026-11-20';
 const NOVIDADES=[
+  ['🏷️','Etiquetas: mais blocos de texto, QR code opcional e texto na vertical ou horizontal (vale para todas)'],
+  ['📍','Localizador: edição da numeração do registro e envio de várias fotos de uma vez'],
   ['↩️','Botão voltar do celular agora volta para a tela anterior ou o menu, em vez de fechar o app'],
   ['♻️','Novo módulo Descarte de equipamento: fotos, descrição, local de descarte, assinatura de quem descartou e termo em PDF'],
   ['📍','Novo Localizador de equipamento: registro simples com tipo, BTU/h, endereço no mapa, observações, fotos e etiqueta com QR'],
@@ -2475,7 +2485,10 @@ let lc=null,lcTimer=null,lcLista=[],lcOp=[],lcSalvando=false;
 const lcErro=e=>toast(e&&e.code==='permission-denied'?'Sem permissão no Firestore: publique a regra da coleção "localizadores".':'Não foi possível salvar/carregar o localizador.');
 async function lcProxId(){
   const ref=doc(db,'counters','localizadores');
-  const n=await runTransaction(db,async tx=>{const s=await tx.get(ref);const c=s.exists()?s.data().next:1;tx.set(ref,{next:c+1});return c});
+  const n=await runTransaction(db,async tx=>{
+    const s=await tx.get(ref);let c=s.exists()?s.data().next:1;
+    for(let i=0;i<500;i++){const e=await tx.get(doc(db,'localizadores','LC-'+String(c).padStart(4,'0')));if(!e.exists())break;c++}
+    tx.set(ref,{next:c+1});return c});
   return 'LC-'+String(n).padStart(4,'0');
 }
 const lcBtuFmt=b=>b?Number(String(b).replace(/\D/g,'')).toLocaleString('pt-BR')+' BTU/h':'';
@@ -2525,10 +2538,10 @@ async function lcSalvarAgora(){
 function lcRender(){
   const ro=!lcDono(),d=ro?'disabled':'';
   const mapa=lc.lat!=null?`<a href="https://www.google.com/maps?q=${lc.lat},${lc.lon}" target="_blank" rel="noopener" style="display:block;margin-top:6px;font-size:13px;color:var(--pri)">🗺️ Abrir no mapa ↗</a>`:(lc.endereco?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lc.endereco)}" target="_blank" rel="noopener" style="display:block;margin-top:6px;font-size:13px;color:var(--pri)">🗺️ Abrir no mapa ↗</a>`:'');
-  const fotos=`<div class="fotos">${lc.fotos.map((f,i)=>`<div><img src="${f}">${ro?'':`<i onclick="lcDelFoto(${i})">×</i>`}</div>`).join('')}</div>${ro||lc.fotos.length>=6?'':`<button type="button" class="btn g" style="margin-top:8px;padding:11px" onclick="lcFoto()">📷 Adicionar foto</button>`}`;
+  const fotos=`<div class="fotos">${lc.fotos.map((f,i)=>`<div><img src="${f}">${ro?'':`<i onclick="lcDelFoto(${i})">×</i>`}</div>`).join('')}</div>${ro||lc.fotos.length>=12?'':`<button type="button" class="btn g" style="margin-top:8px;padding:11px" onclick="lcFoto()">📷 Adicionar foto</button>`}`;
   const tipoSel=LC_TIPOS.includes(lc.tipo)?lc.tipo:'Outro';
   $('#lcForm').innerHTML=`
-  <div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div id="lcIdChip" style="background:var(--pri2);color:var(--pri);font-weight:800;font-size:22px;padding:8px 16px;border-radius:30px">${esc(lc.id||'Novo')}</div><small style="color:var(--mut)">${lc.id?'Registrado por '+esc(lc.criadoPor||''):'O código é gerado ao salvar'}</small></div>
+  <div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div id="lcIdChip" style="background:var(--pri2);color:var(--pri);font-weight:800;font-size:22px;padding:8px 16px;border-radius:30px">${esc(lc.id||'Novo')}</div>${lcDono()&&lc.id?'<button type="button" class="pencilBtn" onclick="lcEditId()" title="Editar numeração">✎</button>':''}<small style="color:var(--mut)">${lc.id?'Registrado por '+esc(lc.criadoPor||''):'O código é gerado ao salvar'}</small></div>
     <label>Tipo de equipamento</label><select ${d} onchange="lcTipo(this.value)">${LC_TIPOS.map(t=>`<option${tipoSel===t?' selected':''}>${t}</option>`).join('')}</select>
     ${tipoSel==='Outro'?`<input ${d} placeholder="Descreva o tipo" value="${esc(LC_TIPOS.includes(lc.tipo)?'':lc.tipo)}" oninput="lcCampo('tipo',this.value)" style="margin-top:6px">`:''}
     <label>Capacidade (BTU/h)</label><input inputmode="numeric" list="lcBtus" ${d} placeholder="ex.: 12000" value="${esc(lc.btu)}" oninput="lcCampo('btu',this.value)">
@@ -2544,11 +2557,26 @@ function lcRender(){
   ${lcDono()&&lc.id?'<button class="btn g" style="color:var(--no);border-color:var(--no)" onclick="lcExcluir()">🗑️ Excluir registro</button>':''}`;
 }
 function lcCampo(k,v){lc[k]=v;lcSalvar()}
+async function lcEditId(){
+  if(!lc||!lc.id||!lcDono())return;
+  const r=prompt('Novo número do registro (ex.: 25 ou LC-0025):',lc.id.replace(/\D/g,''));
+  if(r===null)return;
+  const n=String(r).replace(/\D/g,'');
+  if(!n||!/^\d{1,6}$/.test(n)){toast('Digite um número válido.');return}
+  const novo='LC-'+String(parseInt(n,10)).padStart(4,'0');
+  if(novo===lc.id)return;
+  try{
+    if((await getDoc(doc(db,'localizadores',novo))).exists()){toast('Já existe o registro '+novo+'.');return}
+    const antigo=lc.id,{id,...data}=lc;data.atualizadoEm=Date.now();
+    await setDoc(doc(db,'localizadores',novo),data);
+    await deleteDoc(doc(db,'localizadores',antigo));
+    lc.id=novo;lcRender();toast('Numeração alterada para '+novo+'. Reimprima a etiqueta.');
+  }catch(e){lcErro(e)}
+}
 function lcTipo(v){lc.tipo=v==='Outro'?'':v;lcRender();lcSalvar()}
 async function lcEtiqueta(){
   if(lcDono()&&(!lc.id)){await lcSalvarAgora()}
   if(!lc.id){toast('Preencha ao menos um dado (capacidade, endereço, observação ou foto) para gerar o código.');return}
-  prepararEtiqueta(lc.id,{congDestino:lcCurto(lc.endereco),modelo:lc.tipo,capacidade:lcBtuFmt(lc.btu)});
   abrirEtiqueta(lc.id,{congDestino:lcCurto(lc.endereco),modelo:lc.tipo,capacidade:lcBtuFmt(lc.btu)});
 }
 async function lcBuscarEnd(){
@@ -2576,9 +2604,10 @@ function lcFoto(){$('#lcFotoSheet').classList.remove('hide')}
 function lcFotoFecha(){$('#lcFotoSheet').classList.add('hide')}
 function lcFotoOrigem(modo){
   lcFotoFecha();if(!lcDono())return;
-  const i=document.createElement('input');i.type='file';i.accept='image/*';if(modo==='camera')i.setAttribute('capture','environment');
-  i.onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Processando foto…');
-    try{lc.fotos.push(await pmocCompress(f));lcRender();lcSalvarAgora()}catch(x){toast('Falha ao processar a foto.')}};
+  const i=document.createElement('input');i.type='file';i.accept='image/*';if(modo==='camera')i.setAttribute('capture','environment');else i.multiple=true;
+  i.onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;toast('Processando '+fs.length+' foto'+(fs.length>1?'s':'')+'…');
+    let ok=0;for(const f of fs){if(lc.fotos.length>=12){toast('Limite de 12 fotos.');break}try{lc.fotos.push(await pmocCompress(f));ok++}catch(x){}}
+    if(!ok)toast('Falha ao processar a foto.');lcRender();lcSalvarAgora()};
   i.click();
 }
 function lcDelFoto(i){if(!lcDono())return;if(confirm('Remover esta foto?')){lc.fotos.splice(i,1);lcRender();lcSalvar()}}
@@ -2586,7 +2615,7 @@ async function lcExcluir(){
   if(!lcDono()||!lc.id)return;if(!confirm('Excluir '+lc.id+'? Não dá para desfazer.'))return;
   try{await deleteDoc(doc(db,'localizadores',lc.id));toast('Registro excluído.');abrirLoc()}catch(e){lcErro(e)}
 }
-Object.assign(window,{abrirLoc,lcFiltra,lcNovo,lcAbrir,lcCampo,lcTipo,lcEtiqueta,lcBuscarEnd,lcEscolhe,lcLocal,lcFoto,lcFotoFecha,lcFotoOrigem,lcDelFoto,lcExcluir});
+Object.assign(window,{lcEditId,abrirLoc,lcFiltra,lcNovo,lcAbrir,lcCampo,lcTipo,lcEtiqueta,lcBuscarEnd,lcEscolhe,lcLocal,lcFoto,lcFotoFecha,lcFotoOrigem,lcDelFoto,lcExcluir});
 
 /* ========================================================
    DESCARTE DE EQUIPAMENTO — registro com fotos, descrição, local de descarte e assinatura
@@ -2641,7 +2670,7 @@ async function dsSalvarAgora(){
 }
 function dsRender(){
   const ro=!dsDono(),d=ro?'disabled':'';
-  const fotos=`<div class="fotos">${ds.fotos.map((f,i)=>`<div><img src="${f}">${ro?'':`<i onclick="dsDelFoto(${i})">×</i>`}</div>`).join('')}</div>${ro||ds.fotos.length>=6?'':`<button type="button" class="btn g" style="margin-top:8px;padding:11px" onclick="dsFoto()">📷 Adicionar foto</button>`}`;
+  const fotos=`<div class="fotos">${ds.fotos.map((f,i)=>`<div><img src="${f}">${ro?'':`<i onclick="dsDelFoto(${i})">×</i>`}</div>`).join('')}</div>${ro||ds.fotos.length>=12?'':`<button type="button" class="btn g" style="margin-top:8px;padding:11px" onclick="dsFoto()">📷 Adicionar foto</button>`}`;
   $('#dsForm').innerHTML=`
   <div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div id="dsIdChip" style="background:var(--pri2);color:var(--pri);font-weight:800;font-size:22px;padding:8px 16px;border-radius:30px">${esc(ds.id||'Novo')}</div><small style="color:var(--mut)">${ds.id?'Registrado por '+esc(ds.criadoPor||''):'O código é gerado ao salvar'}</small></div>
     <label>Equipamento da ficha (opcional)</label><input id="dsEq" list="dsEquipList" ${d} placeholder="ex.: EQ-0007" autocapitalize="characters" value="${esc(ds.equipId)}" onchange="dsEquipId(this.value)">
@@ -2673,9 +2702,10 @@ function dsFoto(){$('#dsFotoSheet').classList.remove('hide')}
 function dsFotoFecha(){$('#dsFotoSheet').classList.add('hide')}
 function dsFotoOrigem(modo){
   dsFotoFecha();if(!dsDono())return;
-  const i=document.createElement('input');i.type='file';i.accept='image/*';if(modo==='camera')i.setAttribute('capture','environment');
-  i.onchange=async e=>{const f=e.target.files[0];if(!f)return;toast('Processando foto…');
-    try{ds.fotos.push(await pmocCompress(f));dsRender();dsSalvarAgora()}catch(x){toast('Falha ao processar a foto.')}};
+  const i=document.createElement('input');i.type='file';i.accept='image/*';if(modo==='camera')i.setAttribute('capture','environment');else i.multiple=true;
+  i.onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;toast('Processando '+fs.length+' foto'+(fs.length>1?'s':'')+'…');
+    let ok=0;for(const f of fs){if(ds.fotos.length>=12){toast('Limite de 12 fotos.');break}try{ds.fotos.push(await pmocCompress(f));ok++}catch(x){}}
+    if(!ok)toast('Falha ao processar a foto.');dsRender();dsSalvarAgora()};
   i.click();
 }
 function dsDelFoto(i){if(!dsDono())return;if(confirm('Remover esta foto?')){ds.fotos.splice(i,1);dsRender();dsSalvar()}}
@@ -2712,11 +2742,11 @@ const ETQ_UUIDS=['000018f0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000
 let etq={id:'',dev:null,chr:null};
 function etqCfg(){
   let c={};try{c=JSON.parse(localStorage.getItem('etqCfg')||'{}')}catch(e){}
-  return Object.assign({w:40,h:30,gap:2,inv:false,dens:8,fs:100,show:{id:true,cong:true,modelo:true,data:false}},c);
+  return Object.assign({w:40,h:30,gap:2,inv:false,dens:8,fs:100,show:{id:true,cong:true,modelo:true,data:false},qr:true,orient:'h'},c);
 }
 function etqSalvarCfg(){
   const c={w:+$('#etqW').value||40,h:+$('#etqH').value||30,gap:+$('#etqGap').value||0,inv:$('#etqInv').checked,dens:+$('#etqDens').value||8,fs:+$('#etqFs').value||100,
-    show:{id:$('#etqShId').checked,cong:$('#etqShCong').checked,modelo:$('#etqShMod').checked,data:$('#etqShData').checked}};
+    show:{id:$('#etqShId').checked,cong:$('#etqShCong').checked,modelo:$('#etqShMod').checked,data:$('#etqShData').checked},qr:$('#etqShQr').checked,orient:$('#etqOrient').value||'h'};
   try{localStorage.setItem('etqCfg',JSON.stringify(c))}catch(e){}
   return c;
 }
@@ -2733,6 +2763,8 @@ function prepararEtiqueta(id,d){
   $('#etqTam').innerHTML=ETQ_TAM.map(t=>`<option value="${t[0]}x${t[1]}" ${t[0]===c.w&&t[1]===c.h?'selected':''}>${t[0]} × ${t[1]} mm</option>`).join('')+`<option value="custom" ${ETQ_TAM.some(t=>t[0]===c.w&&t[1]===c.h)?'':'selected'}>Outro tamanho…</option>`;
   $('#etqW').value=c.w;$('#etqH').value=c.h;$('#etqGap').value=c.gap;$('#etqInv').checked=c.inv;$('#etqDens').value=c.dens;$('#etqFs').value=c.fs;
   $('#etqShId').checked=c.show.id;$('#etqShCong').checked=c.show.cong;$('#etqShMod').checked=c.show.modelo;$('#etqShData').checked=c.show.data;
+  $('#etqShQr').checked=c.qr!==false;$('#etqOrient').value=c.orient||'h';
+  ['#etqTX1','#etqTX2','#etqTX3'].forEach((q,i)=>{$(q).value=(d.extras&&d.extras[i])||''});
   $('#etqTId').value=id;
   {const ok=v=>v&&!/^sem\s+destino$/i.test(String(v).trim());$('#etqTCong').value=ok(d.congDestino)?d.congDestino:(d.congOrigem||'');}
   $('#etqTMod').value=[d.modelo,d.capacidade].filter(Boolean).join(' · ');
@@ -2752,12 +2784,15 @@ function etqAjusta(ctx,txt,px,maxW,peso){
   return f;
 }
 function etqQuebra(ctx,txt,maxW,maxLin){
-  const pal=String(txt).split(/\s+/),lin=[];let at='';
-  for(const p of pal){
-    const t=at?at+' '+p:p;
-    if(ctx.measureText(t).width<=maxW||!at)at=t;else{lin.push(at);at=p}
+  const lin=[];
+  for(const par of String(txt).split(/\r?\n/)){
+    const pal=par.trim().split(/\s+/).filter(Boolean);let at='';
+    for(const p of pal){
+      const t=at?at+' '+p:p;
+      if(ctx.measureText(t).width<=maxW||!at)at=t;else{lin.push(at);at=p}
+    }
+    if(at)lin.push(at);
   }
-  if(at)lin.push(at);
   if(lin.length>maxLin){lin.length=maxLin;let u=lin[maxLin-1];while(u.length>1&&ctx.measureText(u+'…').width>maxW)u=u.slice(0,-1);lin[maxLin-1]=u+'…'}
   return lin;
 }
@@ -2770,42 +2805,60 @@ function etqDesenhar(){
   const ctx=cv.getContext('2d');
   ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
   const pad=Math.round(W*0.04);
-  const qs=Math.min(H-2*pad,Math.round(W*0.42));
+  const comQr=c.qr!==false;
+  const qs=comQr?Math.min(H-2*pad,Math.round(W*0.42)):0;
   const seq=++etqSeq;
-  const textoW=W-qs-3*pad;
+  const vert=c.orient==='v'||c.orient==='vd';
+  const areaW=comQr?W-qs-3*pad:W-2*pad;      // largura da área de texto na etiqueta
+  const areaH=H-2*pad;
+  const lineLen=vert?areaH:areaW;              // comprimento de cada linha de texto
+  const stackLen=vert?areaW:areaH;             // espaço para empilhar as linhas
+  const base=stackLen+2*pad;
   const linhas=[];
-  if(c.show.id)linhas.push({t:$('#etqTId').value||etq.id,peso:'bold',px:H*0.38,max:1});
-  if(c.show.cong&&$('#etqTCong').value)linhas.push({t:$('#etqTCong').value,peso:'bold',px:H*0.22,max:2});
-  if(c.show.modelo&&$('#etqTMod').value)linhas.push({t:$('#etqTMod').value,peso:'bold',px:H*0.20,max:2});
-  if(c.show.data&&$('#etqTData').value)linhas.push({t:$('#etqTData').value,peso:'bold',px:H*0.18,max:1});
-  ctx.textBaseline='top';ctx.fillStyle='#000';
-  const gapL=Math.round(H*0.04);
+  const uma=t=>String(t||'').split(/\r?\n/)[0];
+  if(c.show.id)linhas.push({t:uma($('#etqTId').value||etq.id),peso:'bold',px:base*0.38,max:1});
+  if(c.show.cong&&$('#etqTCong').value.trim())linhas.push({t:$('#etqTCong').value,peso:'bold',px:base*0.22,max:3});
+  if(c.show.modelo&&$('#etqTMod').value.trim())linhas.push({t:$('#etqTMod').value,peso:'bold',px:base*0.20,max:3});
+  if(c.show.data&&$('#etqTData').value)linhas.push({t:uma($('#etqTData').value),peso:'bold',px:base*0.18,max:1});
+  ['#etqTX1','#etqTX2','#etqTX3'].forEach(q=>{const v=$(q).value;if(v&&v.trim())linhas.push({t:v,peso:'normal',px:base*0.17,max:4})});
+  // texto desenhado numa tela própria (comprimento x empilhamento) e depois girado, se vertical
+  const tc=document.createElement('canvas');tc.width=Math.max(1,lineLen);tc.height=Math.max(1,stackLen);
+  const tx=tc.getContext('2d');tx.textBaseline='top';tx.fillStyle='#000';
+  const gapL=Math.round(base*0.03);
   const medir=sc=>linhas.map(l=>{
     if(l.max===1){
-      const f=etqAjusta(ctx,l.t,l.px*sc,textoW,l.peso);
-      ctx.font=`${l.peso} ${f}px Arial,Helvetica,sans-serif`;
+      const f=etqAjusta(tx,l.t,l.px*sc,lineLen,l.peso);
+      tx.font=`${l.peso} ${f}px Arial,Helvetica,sans-serif`;
       return {ls:[l.t],f,peso:l.peso};
     }
     let f=Math.round(l.px*sc),ls;
     for(;;){
-      ctx.font=`${l.peso} ${f}px Arial,Helvetica,sans-serif`;
-      ls=etqQuebra(ctx,l.t,textoW,99);
+      tx.font=`${l.peso} ${f}px Arial,Helvetica,sans-serif`;
+      ls=etqQuebra(tx,l.t,lineLen,99);
       if(ls.length<=l.max||f<=9)break;
       f-=1;
     }
-    if(ls.length>l.max)ls=etqQuebra(ctx,l.t,textoW,l.max);
+    if(ls.length>l.max)ls=etqQuebra(tx,l.t,lineLen,l.max);
     return {ls,f,peso:l.peso};
   });
   const alt=bl=>bl.reduce((a,b)=>a+b.ls.length*b.f*1.12,0)+gapL*Math.max(0,bl.length-1);
   let sc=(c.fs||100)/100,blocos=medir(sc);
-  while(alt(blocos)>H-2*pad&&sc>0.3){sc*=0.94;blocos=medir(sc)}
-  let y=Math.max(pad,Math.round((H-alt(blocos))/2));
+  while(alt(blocos)>stackLen&&sc>0.25){sc*=0.94;blocos=medir(sc)}
+  let y=Math.max(0,Math.round((stackLen-alt(blocos))/2));
   for(const b of blocos){
-    ctx.font=`${b.peso} ${b.f}px Arial,Helvetica,sans-serif`;
-    for(const ln of b.ls){ctx.fillText(ln,pad,y);y+=b.f*1.12}
+    tx.font=`${b.peso} ${b.f}px Arial,Helvetica,sans-serif`;
+    for(const ln of b.ls){tx.fillText(ln,0,y);y+=b.f*1.12}
     y+=gapL;
   }
-  if(typeof QRCode!=='undefined'){
+  const ox=pad,oy=pad;
+  if(!vert)ctx.drawImage(tc,ox,oy);
+  else{
+    ctx.save();ctx.translate(ox,oy);
+    if(c.orient==='v'){ctx.translate(0,areaH);ctx.rotate(-Math.PI/2)}      // lê de baixo para cima
+    else{ctx.translate(areaW,0);ctx.rotate(Math.PI/2)}                       // lê de cima para baixo
+    ctx.drawImage(tc,0,0);ctx.restore();
+  }
+  if(comQr&&typeof QRCode!=='undefined'){
     QRCode.toDataURL(etq.id,{width:qs,margin:0,errorCorrectionLevel:'M'},(err,url)=>{
       if(err||seq!==etqSeq)return;
       const im=new Image();

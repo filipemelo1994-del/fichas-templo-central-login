@@ -1,4 +1,4 @@
-const CACHE = 'fichas-ac-login-v29';
+const CACHE = 'fichas-ac-login-v30';
 const ASSETS = [
   './',
   './index.html',
