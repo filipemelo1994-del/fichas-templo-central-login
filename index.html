@@ -21,7 +21,7 @@ html{height:100%;overscroll-behavior-y:none}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:16px;min-height:100%;overscroll-behavior-y:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
 input,textarea,select{color:var(--tx)}
-#dsForm input:not([type=checkbox]),#dsForm select,#dsForm textarea,#descView input,#lcForm input,#lcForm select,#lcForm textarea,#locView input,#dmForm input,#dmForm select,#dmForm textarea,#configView input:not([type=checkbox]),#configView select,#pmocView input,#pmForm input,#pmForm select,#pmForm textarea{background:var(--card)}
+#dsForm input:not([type=checkbox]),#dsForm select,#dsForm textarea,#descView input,#esForm input:not([type=checkbox]),#esForm select,#esForm textarea,#estoqueView input,#buscaView input,#qrToolView input:not([type=checkbox]),#qrToolView select,#qrToolView textarea,#lcForm input,#lcForm select,#lcForm textarea,#locView input,#dmForm input,#dmForm select,#dmForm textarea,#configView input:not([type=checkbox]),#configView select,#pmocView input,#pmForm input,#pmForm select,#pmForm textarea{background:var(--card)}
 header{background:var(--hdr);color:#fff;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 14px calc(16px + env(safe-area-inset-left));display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
 header h1{font-size:18px;margin:0;flex:1}
 header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:15px}
@@ -30,7 +30,7 @@ header .brand img{width:34px;height:34px;object-fit:contain;border-radius:7px;ba
 header .brand .tx{display:flex;flex-direction:column;line-height:1.15}
 header .brand .tx b{font-size:14px}
 header .brand .tx small{font-size:11px;color:#cfe1f5;font-weight:400}
-main{padding:14px calc(14px + env(safe-area-inset-right)) 90px calc(14px + env(safe-area-inset-left));max-width:760px;margin:auto}
+main{padding:14px calc(14px + env(safe-area-inset-right)) 40px calc(14px + env(safe-area-inset-left));max-width:760px;margin:auto}
 .card{background:var(--card);border:1px solid rgba(11,92,171,.08);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
 .card h2{font-size:15.5px;margin:0 0 10px;color:var(--tx);font-weight:700}
 .card h2::before{content:'';display:inline-block;width:4px;height:14px;background:var(--pri);border-radius:2px;margin-right:8px;vertical-align:-1px}
@@ -99,10 +99,46 @@ canvas.sig{width:100%;height:160px;border:2px dashed var(--bd);border-radius:10p
 #updateBanner button{background:#fff;color:var(--warn);border:0;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px}
 
 /* ---------- menu inferior ---------- */
-#bottomNav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding:6px calc(4px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left));z-index:6}
-#bottomNav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);font-size:10px;padding:6px 2px;border-radius:10px}
-#bottomNav button span.navIc{font-size:19px}
-#bottomNav button.on{color:var(--pri);font-weight:700}
+
+/* ---- layout novo: menu lateral, início enxuto, abas da OS ---- */
+header .iconBtn{font-size:22px;line-height:1;padding:6px 12px 8px}
+#drawer{position:fixed;inset:0;z-index:200}
+#drawer .dwBg{position:absolute;inset:0;background:rgba(8,20,35,.5);opacity:0;transition:opacity .24s}
+#drawer .dwPanel{position:absolute;top:0;bottom:0;right:0;width:min(86vw,340px);background:var(--card);box-shadow:-10px 0 34px rgba(0,0,0,.3);transform:translateX(102%);transition:transform .24s ease;display:flex;flex-direction:column}
+#drawer.open .dwBg{opacity:1}
+#drawer.open .dwPanel{transform:none}
+.dwHead{background:var(--hdr);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 16px;display:flex;align-items:center;gap:12px}
+.dwHead b{display:block;font-size:16px}
+.dwHead small{color:#cfe1f5;font-size:12.5px}
+.dwList{overflow-y:auto;flex:1;padding:4px 0 calc(16px + env(safe-area-inset-bottom))}
+.dwSec{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;padding:14px 20px 4px}
+.dwItem{display:flex;gap:14px;align-items:center;padding:12px 20px;font-size:15px;font-weight:600;color:var(--tx);background:none;border:0;width:100%;text-align:left;font-family:inherit}
+.dwItem:active{background:var(--pri2)}
+.dwItem .ic{font-size:19px;width:24px;text-align:center}
+.dwItem.sair{color:var(--no)}
+.hello{display:flex;align-items:center;gap:12px;margin:2px 2px 14px}
+.hello small{display:block;color:var(--mut);font-size:13px}
+.hello b{font-size:19px;display:block;line-height:1.2}
+.homeStats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.homeStats button{background:var(--card);border:0;border-radius:16px;box-shadow:var(--shadow);padding:15px 4px 12px;text-align:center;font-family:inherit;color:var(--tx)}
+.homeStats b{display:block;font-size:26px;color:var(--pri);line-height:1.1}
+.homeStats small{font-size:11.5px;color:var(--mut);font-weight:600}
+.homeStats .warn b{color:var(--warn)}.homeStats .ok b{color:var(--ok)}
+.homeGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.homeGrid button{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px 6px;font-size:13.5px;font-weight:700;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:6px;font-family:inherit;box-shadow:var(--shadow)}
+.homeGrid button .ic{font-size:24px}
+.homeGrid button.pri{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;background:var(--priBtn);color:#fff;border:0;font-size:16px;padding:16px}
+.homeGrid button.pri .ic{font-size:22px}
+.osBar{display:flex;align-items:center;gap:6px;position:sticky;top:var(--hh,62px);z-index:4;background:var(--bg);padding:8px 0 10px;margin:-6px 0 6px}
+.osTabs{display:flex;gap:7px;overflow-x:auto;flex:1;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.osTabs::-webkit-scrollbar{display:none}
+.osTabs button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:9px 14px;font-size:13.5px;font-weight:600;font-family:inherit;white-space:nowrap}
+.osTabs button.on{background:var(--priBtn);border-color:var(--priBtn);color:#fff}
+.osLupa{flex:none;border:0;background:var(--pri2);color:var(--pri);border-radius:50%;width:40px;height:40px;font-size:18px}
+.esQtd{margin-left:auto;font-weight:800;font-size:13px;padding:5px 10px;border-radius:12px;background:#e6f6ec;color:#1a8f4c;white-space:nowrap}
+.esQtd.low{background:#fff3df;color:#b86e00}.esQtd.zero{background:#fde8e8;color:#c0392b}
+.badgeDisp{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:#e6f6ec;color:#1a8f4c;margin-left:6px;white-space:nowrap}
+.bsGrp{font-size:13px;font-weight:800;color:var(--mut);margin:14px 2px 4px}
 .quick3{display:flex;gap:9px;margin-bottom:12px}
 .quick3 div{flex:1;background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:13px 4px;text-align:center}
 .quick3 .ic{font-size:22px;display:block;margin-bottom:5px}
@@ -151,8 +187,8 @@ header .iconBtn{position:relative}
 #fotoSheet .sheet{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:txtUp .25s ease both}
 #fotoSheet .sheet b{display:block;text-align:center;font-size:15px;margin-bottom:4px}
 /* vistoria */
-#dsForm label,#lcForm label,#dimView label,#dmForm label,#configView label,#pmocView label,#pmForm label{font-size:12px;color:var(--mut);font-weight:600;display:block;margin:8px 0 3px}
-#dsForm input:not([type=checkbox]),#dsForm select,#dsForm textarea,#descView input,#lcForm input,#lcForm select,#lcForm textarea,#locView input,#dmForm input,#dmForm select,#dmForm textarea,#configView input:not([type=checkbox]),#configView select,#pmocView input,#pmForm input,#pmForm select,#pmForm textarea{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box}
+#dsForm label,#esForm label,#qrToolView label.l,#lcForm label,#dimView label,#dmForm label,#configView label,#pmocView label,#pmForm label{font-size:12px;color:var(--mut);font-weight:600;display:block;margin:8px 0 3px}
+#dsForm input:not([type=checkbox]),#dsForm select,#dsForm textarea,#descView input,#esForm input:not([type=checkbox]),#esForm select,#esForm textarea,#estoqueView input,#buscaView input,#qrToolView input:not([type=checkbox]),#qrToolView select,#qrToolView textarea,#lcForm input,#lcForm select,#lcForm textarea,#locView input,#dmForm input,#dmForm select,#dmForm textarea,#configView input:not([type=checkbox]),#configView select,#pmocView input,#pmForm input,#pmForm select,#pmForm textarea{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;font-size:15px;font-family:inherit;box-sizing:border-box}
 .vchips{display:flex;flex-wrap:wrap;gap:6px}
 .vchip{padding:8px 12px;border:1px solid var(--bd);background:var(--card);border-radius:20px;font-size:13.5px;color:var(--tx)}
 .vchip.on{background:var(--priBtn);border-color:var(--priBtn);color:#fff}
@@ -231,7 +267,7 @@ details.vmaq .body{padding:0 14px 14px}
   * {-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html,body{padding:0!important;margin:0!important;height:auto!important;min-height:0!important}
   main{display:none!important}
-  #bottomNav,#dsFotoSheet,#lcFotoSheet,#imgView,#dmFotoSheet,#pmFotoSheet,#sigModal,#etqModal,#devModal,#novModal,#fotoSheet,#splash,#updateBanner,.toast{display:none!important}
+  #drawer,#esFotoSheet,#lcFotoSheet,#imgView,#dmFotoSheet,#sigModal,#etqModal,#devModal,#novModal,#fotoSheet,#splash,#updateBanner,.toast{display:none!important}
   .vistPrint{height:274mm;display:flex;flex-direction:column;overflow:hidden;padding:0 2px}
   .vistPrint table{font-size:6.6px!important}
   @media (orientation:landscape){.vistPrint{height:184mm}.vistPrint table{font-size:8.5px!important}}
@@ -243,6 +279,37 @@ details.vmaq .body{padding:0 14px 14px}
 <body>
 
 <!-- ===================== TELA DE LOGIN / CADASTRO ===================== -->
+<div id="drawer" class="hide">
+  <div class="dwBg" onclick="fecharGaveta()"></div>
+  <aside class="dwPanel">
+    <div class="dwHead">
+      <div id="avatarMenu" style="width:46px;height:46px;border-radius:50%;background:var(--pri2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--pri);overflow:hidden;flex:none"></div>
+      <div style="min-width:0"><b id="nomeMenu"></b><small id="funcaoMenu"></small></div>
+    </div>
+    <div class="dwList">
+      <div class="dwSec">Principal</div>
+      <button class="dwItem" onclick="gv(()=>goHome())"><span class="ic">🏠</span>Início</button>
+      <button class="dwItem" onclick="gv(()=>irParaOS('todos'))"><span class="ic">📋</span>Ordem de serviço</button>
+      <button class="dwItem" onclick="gv(()=>openAlertas())"><span class="ic">🔔</span>Pendências</button>
+      <button class="dwItem" onclick="gv(()=>newFicha())"><span class="ic">➕</span>Novo equipamento</button>
+      <div class="dwSec">Material e etiquetas</div>
+      <button class="dwItem" onclick="gv(()=>abrirEstoque())"><span class="ic">📦</span>Estoque de material</button>
+      <button class="dwItem" onclick="gv(()=>abrirLoc())"><span class="ic">📍</span>Localização de equipamento</button>
+      <button class="dwItem" onclick="gv(()=>abrirEtiquetas())"><span class="ic">🏷️</span>Etiquetas</button>
+      <div class="dwSec">Ferramentas</div>
+      <button class="dwItem" onclick="gv(()=>view('regua'))"><span class="ic">📏</span>Régua P-T</button>
+      <button class="dwItem" onclick="gv(()=>abrirBuscaTec('manual'))"><span class="ic">📖</span>Manuais de equipamentos</button>
+      <button class="dwItem" onclick="gv(()=>abrirBuscaTec('compressor'))"><span class="ic">🧊</span>Ficha técnica de compressor</button>
+      <button class="dwItem" onclick="gv(()=>abrirDim())"><span class="ic">📐</span>Dimensionamento</button>
+      <button class="dwItem" onclick="gv(()=>abrirVistorias())"><span class="ic">🏛️</span>Vistorias de congregação</button>
+      <div class="dwSec">Gestão</div>
+      <button class="dwItem" onclick="gv(()=>openEquipe())"><span class="ic">👥</span>Equipe de manutenção</button>
+      <button class="dwItem" onclick="gv(()=>exportarTudoCSV())"><span class="ic">📊</span>Exportar tudo (CSV/Excel)</button>
+      <button class="dwItem" onclick="gv(()=>abrirConfig())"><span class="ic">⚙️</span>Configurações</button>
+      <button class="dwItem sair" id="btnLogout"><span class="ic">🚪</span>Sair</button>
+    </div>
+  </aside>
+</div>
 <div id="etqModal" class="hide">
   <div class="etqBox">
     <h3>🏷️ Etiqueta <button class="x" onclick="fecharEtiqueta()">✕</button></h3>
@@ -257,8 +324,18 @@ details.vmaq .body{padding:0 14px 14px}
     <input type="range" id="etqFs" min="70" max="160" step="5" oninput="etqDesenhar()" style="width:100%">
     <div class="row" style="gap:8px;margin-top:10px;align-items:flex-end">
       <div style="flex:1"><label class="l" style="margin-top:0">Direção do texto</label><select id="etqOrient" onchange="etqDesenhar()"><option value="h">Horizontal</option><option value="v">Vertical (↑ de baixo para cima)</option><option value="vd">Vertical (↓ de cima para baixo)</option></select></div>
-      <label class="opt" style="margin:0 0 10px;font-size:14px;white-space:nowrap"><input type="checkbox" id="etqShQr" onchange="etqDesenhar()">QR code</label>
     </div>
+    <label class="l">Lado direito da etiqueta</label>
+    <select id="etqVis" onchange="etqDesenhar()"><option value="qr">QR code</option><option value="img">Imagem (ao lado do texto)</option><option value="imgfull">Imagem na etiqueta toda</option><option value="none">Nenhum (só texto)</option></select>
+    <div id="etqImgBox" class="hide" style="margin-top:8px;padding:10px;border:1px dashed var(--bd);border-radius:12px">
+      <div class="row" style="gap:8px;align-items:center"><button class="btn g" style="margin:0;flex:2;padding:10px" onclick="etqEscolheImg()">🖼️ Escolher imagem</button><button class="btn g" style="margin:0;flex:1;padding:10px;color:var(--no);border-color:var(--no)" onclick="etqRemoveImg()">Remover</button></div>
+      <small id="etqImgNome" style="color:var(--mut);display:block;margin:6px 0">Nenhuma imagem escolhida</small>
+      <label class="l" style="margin-top:4px">Conversão para preto e branco</label>
+      <select id="etqImgModo" onchange="etqDesenhar()"><option value="limiar">Limiar (logos e desenhos)</option><option value="dither">Pontilhado (fotos)</option></select>
+      <div id="etqLimBox"><label class="l">Corte de preto <span id="etqLimTxt"></span></label><input type="range" id="etqLimiar" min="60" max="220" step="5" oninput="etqDesenhar()" style="width:100%"></div>
+      <small style="color:var(--mut)">A imagem é ajustada sozinha ao espaço da etiqueta, sem distorcer.</small>
+    </div>
+    <div id="etqSerieBox" class="hide" style="margin-top:10px;padding:10px;background:var(--pri2);border-radius:12px;display:flex;align-items:center;gap:8px"><button class="btn g" style="margin:0;width:44px;padding:8px" onclick="etqSerieNav(-1)">‹</button><b id="etqSerieTxt" style="flex:1;text-align:center;font-size:13px"></b><button class="btn g" style="margin:0;width:44px;padding:8px" onclick="etqSerieNav(1)">›</button></div>
     <div class="opt"><input type="checkbox" id="etqShId" onchange="etqDesenhar()"><input type="text" id="etqTId" oninput="etqDesenhar()" placeholder="ID"></div>
     <div class="opt"><input type="checkbox" id="etqShCong" onchange="etqDesenhar()"><textarea rows="2" id="etqTCong" oninput="etqDesenhar()" placeholder="Congregação"></textarea></div>
     <div class="opt"><input type="checkbox" id="etqShMod" onchange="etqDesenhar()"><textarea rows="2" id="etqTMod" oninput="etqDesenhar()" placeholder="Marca / modelo"></textarea></div>
@@ -275,27 +352,21 @@ details.vmaq .body{padding:0 14px 14px}
       <label class="opt" style="font-size:13px"><input type="checkbox" id="etqInv" onchange="etqSalvarCfg()">Inverter cores (use se sair tudo preto)</label>
     </details>
     <div class="row" style="gap:8px;margin-top:12px;align-items:center">
-      <input id="etqCopias" type="number" inputmode="numeric" value="1" min="1" max="20" style="flex:1" title="Cópias">
+      <div style="flex:1"><input id="etqCopias" type="number" inputmode="numeric" value="1" min="1" max="20" style="width:100%" title="Cópias"><small id="etqCopiasLbl" style="font-size:10px;color:var(--mut);display:block;text-align:center">cópias</small></div>
       <button class="btn" style="flex:3;margin:0" onclick="etqImprimir()">🖨️ Imprimir (Bluetooth)</button>
     </div>
     <div id="etqStatus" style="margin:8px 0;font-size:13px;color:var(--mut);min-height:18px"></div>
     <button class="btn" style="background:#0a7a4b" onclick="etqImprimirAndroid()">🖨️ Imprimir pelo Android (impressora instalada)</button>
-    <button class="btn g" onclick="etqSalvarPng()">💾 Salvar / compartilhar imagem da etiqueta</button>
+    <button class="btn g" onclick="etqSalvarPng()">💾 Salvar / compartilhar imagem(ns)</button>
   </div>
 </div>
-<div id="pmFotoSheet" class="hide" style="position:fixed;inset:0;background:rgba(10,25,40,.55);z-index:150;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)pmocFotoFecha()">
-  <div style="background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))">
-    <b style="display:block;text-align:center;margin-bottom:8px">Adicionar foto</b>
-    <button class="btn" onclick="pmocFotoOrigem('camera')">📷 Tirar foto agora</button>
-    <button class="btn g" onclick="pmocFotoOrigem('galeria')">🖼️ Escolher da galeria</button>
-    <button class="btn g" style="border-color:var(--bd);color:var(--mut)" onclick="pmocFotoFecha()">Cancelar</button></div></div>
 <div id="imgView" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;display:flex;align-items:center;justify-content:center;padding:10px" onclick="this.classList.add('hide')"><img style="max-width:100%;max-height:100%;object-fit:contain;touch-action:pinch-zoom"><div style="position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;color:#fff;font-size:34px;line-height:1">×</div></div>
-<div id="dsFotoSheet" class="hide" style="position:fixed;inset:0;background:rgba(10,25,40,.55);z-index:150;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)dsFotoFecha()">
+<div id="esFotoSheet" class="hide" style="position:fixed;inset:0;background:rgba(10,25,40,.55);z-index:150;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)esFotoFecha()">
   <div style="background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))">
     <b style="display:block;text-align:center;margin-bottom:8px">Adicionar foto</b>
-    <button class="btn" onclick="dsFotoOrigem('camera')">📷 Tirar foto agora</button>
-    <button class="btn g" onclick="dsFotoOrigem('galeria')">🖼️ Escolher da galeria</button>
-    <button class="btn g" style="border-color:var(--bd);color:var(--mut)" onclick="dsFotoFecha()">Cancelar</button></div></div>
+    <button class="btn" onclick="esFotoOrigem('camera')">📷 Tirar foto agora</button>
+    <button class="btn g" onclick="esFotoOrigem('galeria')">🖼️ Escolher da galeria (várias)</button>
+    <button class="btn g" style="border-color:var(--bd);color:var(--mut)" onclick="esFotoFecha()">Cancelar</button></div></div>
 <div id="lcFotoSheet" class="hide" style="position:fixed;inset:0;background:rgba(10,25,40,.55);z-index:150;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)lcFotoFecha()">
   <div style="background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))">
     <b style="display:block;text-align:center;margin-bottom:8px">Adicionar foto</b>
@@ -469,53 +540,45 @@ details.vmaq .body{padding:0 14px 14px}
     <img src="icon-192.png" alt="Logo">
     <div class="tx"><b id="title">Fichas de Equipamentos</b><small>Templo Central · Manutenção</small></div>
   </div>
-  <button id="btnPerfil" class="hide iconBtn" onclick="view('menu')">👤</button>
+  <button id="btnPerfil" class="hide iconBtn" onclick="abrirGaveta()" aria-label="Menu">⋮</button>
   <button id="btnBell" class="hide bellBtn" onclick="openAlertas()">🔔<span id="bellBadge" class="bellBadge hide">0</span></button>
 </header>
 
 <main>
   <section id="home">
-    <div class="card" id="quemSou" style="display:flex;align-items:center;gap:10px">
-      <div style="width:40px;height:40px;border-radius:50%;background:var(--pri2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--pri);overflow:hidden;flex:none" id="avatarIni"></div>
-      <div><b id="nomeLogado"></b><br><small style="color:var(--mut)" id="funcaoLogado"></small></div>
+    <div class="hello" id="quemSou">
+      <div style="width:46px;height:46px;border-radius:50%;background:var(--pri2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--pri);overflow:hidden;flex:none" id="avatarIni"></div>
+      <div><small>Olá,</small><b id="nomeLogado"></b><small id="funcaoLogado"></small></div>
     </div>
-    <div class="stats" id="statsStrip">
-      <div><b id="statTotal">—</b><small>total</small></div>
-      <div class="warn"><b id="statPend">—</b><small>pendentes</small></div>
-      <div class="ok"><b id="statMes">—</b><small>este mês</small></div>
-    </div>
-    <div class="quick3">
-      <div onclick="newFicha()"><span class="ic">➕</span><span class="lab">Novo<br>equipamento</span></div>
-      <div onclick="openScanner()"><span class="ic">📷</span><span class="lab">Ler QR<br>/ código</span></div>
-      <div onclick="document.getElementById('searchBox').focus()"><span class="ic">🔍</span><span class="lab">Pesquisar<br>ID</span></div>
+    <div class="homeStats">
+      <button onclick="irParaOS('registrado')"><b id="statReg">—</b><small>Registrados</small></button>
+      <button class="warn" onclick="irParaOS('manutencao')"><b id="statMan">—</b><small>Em manutenção</small></button>
+      <button class="ok" onclick="irParaOS('pronto')"><b id="statPro">—</b><small>Prontos</small></button>
     </div>
     <div class="card">
-      <label class="l" style="margin-top:0">ID do equipamento</label>
+      <label class="l" style="margin-top:0">Abrir equipamento pelo ID</label>
       <div class="row" style="gap:8px">
         <input id="searchBox" type="text" inputmode="numeric" placeholder="Ex.: 12 ou EQ-0012" style="flex:3">
         <button class="btn" style="flex:1;margin:0" onclick="searchId()">Abrir</button>
+        <button class="btn g" style="flex:none;margin:0;width:52px;padding:0;font-size:20px" onclick="openScanner()" aria-label="Ler QR">📷</button>
       </div>
     </div>
-    <h2 style="font-size:15.5px;margin:18px 0 10px;font-weight:700"><span style="display:inline-block;width:4px;height:14px;background:var(--pri);border-radius:2px;margin-right:8px;vertical-align:-1px"></span>Acesso rápido</h2>
-    <div class="tileGrid">
-      <div class="warn" onclick="irParaOS('pendentes')"><i class="info" onclick="event.stopPropagation();avisoDev('pendentes',true)">i</i><span class="badge hide" id="tileBadgePend">0</span><span class="ic">⏳</span><span class="lab">Pendentes</span></div>
-      <div onclick="irParaOS('danificados')"><i class="info" onclick="event.stopPropagation();avisoDev('danificados',true)">i</i><span class="ic">⚠️</span><span class="lab">Danificados</span></div>
-      <div onclick="irParaOS('pecas')"><i class="info" onclick="event.stopPropagation();avisoDev('pecas',true)">i</i><span class="ic">🔧</span><span class="lab">Peças avulsas</span></div>
-      <div onclick="irParaOS('transito')"><i class="info" onclick="event.stopPropagation();avisoDev('transito',true)">i</i><span class="ic">🚚</span><span class="lab">Em trânsito</span></div>
-      <div onclick="view('regua')"><i class="info" onclick="event.stopPropagation();avisoDev('regua',true)">i</i><span class="ic">📏</span><span class="lab">Régua P-T</span></div>
-      <div onclick="abrirBuscaTec('manual')"><span class="ic">📖</span><span class="lab">Manuais de<br>equipamentos</span></div>
-      <div onclick="view('qrTool')"><i class="info" onclick="event.stopPropagation();avisoDev('qr',true)">i</i><span class="ic">🏷️</span><span class="lab">Criar QR code</span></div>
-      <div onclick="abrirBuscaTec('compressor')"><span class="ic">🧊</span><span class="lab">Compressor</span></div>
+    <div class="homeGrid">
+      <button class="pri" onclick="newFicha()"><span class="ic">➕</span>Novo equipamento</button>
+      <button onclick="abrirBuscaOS()"><span class="ic">🔍</span>Buscar peça ou equipamento</button>
+      <button onclick="abrirEstoque()"><span class="ic">📦</span>Estoque de material</button>
+      <button onclick="abrirEtiquetas()"><span class="ic">🏷️</span>Etiquetas</button>
+      <button onclick="irParaOS('todos')"><span class="ic">📋</span>Ordem de serviço</button>
     </div>
   </section>
 
   <section id="osView" class="hide">
+    <div class="osBar"><div class="osTabs" id="osTabs"></div><button class="osLupa" onclick="abrirBuscaOS()" aria-label="Buscar">🔍</button></div>
     <div class="card">
-      <h2>Equipamentos cadastrados <span id="count"></span></h2>
+      <h2>Equipamentos <span id="count"></span></h2>
       <input type="text" id="filtroTexto" placeholder="🔍 Filtrar por modelo, local, série, congregação..." oninput="aplicarFiltro()" style="margin-bottom:10px">
       <div class="chk" style="margin-bottom:10px">
         <label class="on" data-f="todos" onclick="filtroChip(this,'todos')">Todos</label>
-        <label data-f="pendentes" onclick="filtroChip(this,'pendentes')">⏳ Pendentes</label>
         <label data-f="danificados" onclick="filtroChip(this,'danificados')">⚠️ Danificados</label>
         <label data-f="pecas" onclick="filtroChip(this,'pecas')">🔧 Peças avulsas</label>
         <label data-f="transito" onclick="filtroChip(this,'transito')">🚚 Em trânsito</label>
@@ -524,22 +587,12 @@ details.vmaq .body{padding:0 14px 14px}
     </div>
   </section>
 
-  <section id="menuView" class="hide">
-    <div class="card" style="display:flex;align-items:center;gap:10px">
-      <div style="width:40px;height:40px;border-radius:50%;background:var(--pri2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--pri);overflow:hidden;flex:none" id="avatarMenu"></div>
-      <div><b id="nomeMenu"></b><br><small style="color:var(--mut)" id="funcaoMenu"></small></div>
+  <section id="buscaView" class="hide">
+    <div class="card">
+      <input id="bsInput" type="search" placeholder="Ex.: compressor 60.000" oninput="buscaOSRodar()" style="width:100%" autocomplete="off">
+      <small style="color:var(--mut);display:block;margin-top:6px">Mostra o que há em estoque e as peças e equipamentos cadastrados.</small>
     </div>
-    <div class="menuList">
-      <div class="menuRow" onclick="abrirLoc()"><span class="ic">📍</span>Localizador de equipamento<span class="arrow">›</span></div>
-      <div class="menuRow" onclick="abrirDim()"><span class="ic">📐</span>Dimensionamento (novas instalações)<span class="arrow">›</span></div>
-      <div class="menuRow" onclick="abrirPmoc()"><span class="ic">📑</span>PMOC — Manutenção preventiva<span class="arrow">›</span></div>
-      <div class="menuRow" onclick="abrirVistorias()"><span class="ic">🏛️</span>Vistorias de congregação<span class="arrow">›</span></div>
-      <div class="menuRow" onclick="abrirDescartes()"><span class="ic">♻️</span>Descarte de equipamento<span class="arrow">›</span></div>
-      <div class="menuRow" onclick="openEquipe()"><span class="ic">👥</span>Equipe de manutenção<span class="arrow">›</span></div>
-      <div class="menuRow" onclick="exportarTudoCSV()"><span class="ic">📊</span>Exportar tudo (CSV/Excel)<span class="arrow">›</span></div>
-      <div class="menuRow" onclick="abrirConfig()"><span class="ic">⚙️</span>Configurações<span class="arrow">›</span></div>
-      <button class="menuRow sair" id="btnLogout" style="width:100%;border:0;background:none;text-align:left;cursor:pointer"><span class="ic">🚪</span>Sair<span class="arrow">›</span></button>
-    </div>
+    <div id="bsRes"></div>
   </section>
 
   <section id="equipeView" class="hide">
@@ -583,14 +636,29 @@ details.vmaq .body{padding:0 14px 14px}
 
   <section id="qrToolView" class="hide">
     <div class="card">
-      <h2>Criar QR code</h2>
-      <p style="font-size:13px;color:var(--mut);margin-top:0">Digite o ID do equipamento pra gerar a etiqueta com QR code, pra imprimir ou compartilhar.</p>
-      <label class="l" style="margin-top:0">ID do equipamento</label>
+      <h2>Etiqueta individual</h2>
+      <p style="font-size:13px;color:var(--mut);margin-top:0">Digite o ID (EQ‑, LC‑ ou ES‑) para montar a etiqueta, com texto, QR code ou imagem.</p>
       <div class="row" style="gap:8px">
-        <input id="qrIdInput" type="text" inputmode="numeric" placeholder="Ex.: 12 ou EQ-0012" style="flex:3">
+        <input id="qrIdInput" type="text" inputmode="text" autocapitalize="characters" placeholder="Ex.: 12, EQ-0012, LC-0003" style="flex:3">
         <button class="btn" style="flex:1;margin:0" onclick="buscarParaQr()">Buscar</button>
       </div>
       <div id="qrToolResult" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>Impressão em série</h2>
+      <p style="font-size:13px;color:var(--mut);margin-top:0">Imprime várias etiquetas de uma vez. Use um intervalo ou uma lista de IDs.</p>
+      <label class="l" style="margin-top:0">Tipo de registro</label>
+      <select id="seTipo"><option value="EQ-">EQ — Equipamentos</option><option value="LC-">LC — Localização</option><option value="ES-">ES — Estoque</option></select>
+      <div class="row" style="gap:8px"><div style="flex:1"><label class="l">De (nº)</label><input id="seDe" type="number" inputmode="numeric" placeholder="1"></div><div style="flex:1"><label class="l">Até (nº)</label><input id="seAte" type="number" inputmode="numeric" placeholder="10"></div></div>
+      <label class="l">Ou lista de IDs <small style="color:var(--mut)">(separe por vírgula ou espaço)</small></label>
+      <textarea id="seLista" rows="2" placeholder="EQ-0003, EQ-0007, LC-0002" style="width:100%"></textarea>
+      <label class="opt" style="font-size:13.5px;margin-top:8px"><input type="checkbox" id="seBuscar" checked> Buscar congregação e modelo de cada cadastro</label>
+      <button class="btn" onclick="serieAbrir()">🏷️ Montar etiquetas da série</button>
+    </div>
+    <div class="card">
+      <h2>Etiqueta livre</h2>
+      <p style="font-size:13px;color:var(--mut);margin-top:0">Sem cadastro: só texto e/ou imagem (logo, aviso, identificação).</p>
+      <button class="btn g" style="margin:0" onclick="etqLivre()">✏️ Criar etiqueta livre</button>
     </div>
   </section>
 
@@ -612,13 +680,16 @@ details.vmaq .body{padding:0 14px 14px}
     <div class="card" style="margin-top:12px"><h2>Vistorias de congregação</h2><div id="vistList"><small style="color:var(--mut)">Carregando…</small></div></div>
   </section>
 
-  <section id="descView" class="hide">
-    <button class="btn" style="margin-top:0" onclick="dsNovo()">＋ Novo descarte</button>
-    <div class="card"><input id="dsBusca" placeholder="Buscar por código, equipamento, local ou congregação" oninput="dsFiltra()" style="width:100%"><datalist id="dsEquipList"></datalist><div id="dsList" style="margin-top:8px"></div></div>
+  <section id="estoqueView" class="hide">
+    <div class="osBar"><div class="osTabs" id="esTabs"></div><button class="osLupa" onclick="abrirBuscaOS()" aria-label="Buscar">🔍</button></div>
+    <button class="btn" style="margin-top:0" onclick="esNovo()">＋ Adicionar material ao estoque</button>
+    <div class="card" style="margin-top:12px"><input id="esBusca" placeholder="Filtrar o estoque (ex.: compressor 60.000)" oninput="esFiltra()" style="width:100%">
+      <div class="chk" id="esChips" style="margin-top:10px"></div><div id="esList" style="margin-top:8px"></div></div>
   </section>
-  <section id="descFormView" class="hide"><div id="dsForm"></div></section>
+  <section id="estoqueFormView" class="hide"><div id="esForm"></div></section>
 
   <section id="locView" class="hide">
+    <div class="osBar"><div class="osTabs" id="locTabs"></div><button class="osLupa" onclick="abrirBuscaOS()" aria-label="Buscar">🔍</button></div>
     <button class="btn" style="margin-top:0" onclick="lcNovo()">＋ Novo localizador</button>
     <div class="card"><input id="lcBusca" placeholder="Buscar por código, tipo, endereço ou observação" oninput="lcFiltra()" style="width:100%"><div id="lcList" style="margin-top:8px"></div></div>
   </section>
@@ -650,10 +721,6 @@ details.vmaq .body{padding:0 14px 14px}
         <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="cfEData" style="width:auto"> Data</label>
         <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="cfEInv" style="width:auto"> Inverter cores</label></div>
       <button class="btn" onclick="cfSalvarEtiqueta()">Salvar padrão da etiqueta</button></div>
-    <div class="card"><h2>📑 PMOC</h2>
-      <label>Responsável técnico</label><input id="cfRTnome"><label>CREA</label><input id="cfRTcrea"><label>ART (nº)</label><input id="cfRTart"><label>Empresa / setor</label><input id="cfRTemp">
-      <label>Periodicidade padrão</label><select id="cfPer"></select>
-      <button class="btn" onclick="cfSalvarPmoc()">Salvar dados do PMOC</button></div>
     <div class="card"><h2>📱 Aplicativo</h2>
       <label>Aparência</label>
       <select id="cfTema" onchange="cfTema(this.value)"><option value="auto">Automático (segue o celular)</option><option value="claro">Claro</option><option value="escuro">Escuro</option></select>
@@ -666,32 +733,12 @@ details.vmaq .body{padding:0 14px 14px}
       <button class="btn g" style="color:var(--no);border-color:var(--no)" onclick="cfLimparCache()">Limpar cache do app</button></div>
   </section>
 
-  <section id="pmocView" class="hide">
-    <div class="card"><h2>Nova execução</h2>
-      <input id="pmEquipIn" list="pmEquipList" placeholder="ID do equipamento (ex.: EQ-0001)" autocapitalize="characters" style="width:100%">
-      <datalist id="pmEquipList"></datalist>
-      <button class="btn" onclick="pmocNovaBusca()">＋ Iniciar PMOC do equipamento</button></div>
-    <div class="card"><h2>Responsável técnico</h2>
-      <label>Nome</label><input id="pmRT_nome"><label>CREA</label><input id="pmRT_crea"><label>ART (nº)</label><input id="pmRT_art"><label>Empresa / setor (opcional)</label><input id="pmRT_empresa">
-      <button class="btn g" onclick="pmocSalvarRT()">Salvar responsável técnico</button></div>
-    <div class="card"><h2>Próximas manutenções</h2><div id="pmPlanos"></div></div>
-    <div class="card"><h2>Histórico de execuções</h2><div id="pmHist"></div></div>
-  </section>
-  <section id="pmocFormView" class="hide"><div id="pmForm"></div></section>
-
   <section id="vistFormView" class="hide"><div id="vistForm"></div></section>
 
   <section id="formView" class="hide">
     <div id="form"></div>
   </section>
 </main>
-
-<nav id="bottomNav" class="hide">
-  <button id="navInicio" onclick="view('home')"><span class="navIc">🏠</span>Início</button>
-  <button id="navOS" onclick="irParaOS('todos')"><span class="navIc">📋</span>Ordem de Serviço</button>
-  <button id="navAlertas" onclick="openAlertas()"><span class="navIc">🔔</span>Alertas</button>
-  <button id="navMenu" onclick="view('menu')"><span class="navIc">☰</span>Menu</button>
-</nav>
 
 <div class="stick hide" id="stick">
   <div class="row">
@@ -999,7 +1046,7 @@ $('#btnNovaSenha').onclick=async ()=>{
   }
 };
 
-$('#btnLogout').onclick=()=>signOut(auth);
+$('#btnLogout').onclick=()=>{fecharGaveta();signOut(auth)};
 
 const SPLASH_T0=Date.now(); let splashFechada=false;
 function fecharSplash(){
@@ -1053,7 +1100,6 @@ onAuthStateChanged(auth, async (user)=>{
     $('#auth').classList.remove('hide');
     $('#btnPerfil').classList.add('hide');
     $('#btnBell').classList.add('hide');
-    $('#bottomNav').classList.add('hide');
     $('#auth').classList.add('up');
     fecharSplash();
   }
@@ -1069,7 +1115,7 @@ const PARTES=['Compressor','Condensadora','Evaporadora','Cortina de ar','Placa e
    ficha de evaporadora, por exemplo). Seções que não estão no mapa (Identificação,
    Condição geral, Manutenção realizada, Peças faltando) aparecem sempre. */
 const SECOES_POR_PARTE={
-  'Compressor':['Compressor'],
+  'Compressor':['Compressor avulso'],
   'Condensadora':['Vazamentos','Carenagem','Parte elétrica'],
   'Evaporadora':['Vazamentos','Carenagem','Parte elétrica'],
   'Cortina de ar':['Carenagem','Parte elétrica'],
@@ -1078,8 +1124,9 @@ const SECOES_POR_PARTE={
   'Válvula':['Vazamentos'],
   'Outro componente':['Vazamentos','Carenagem','Parte elétrica']
 };
-const MAPA_SECOES={'Compressor':1,'Vazamentos':1,'Carenagem':1,'Parte elétrica':1};
+const MAPA_SECOES={'Compressor':1,'Compressor avulso':1,'Vazamentos':1,'Carenagem':1,'Parte elétrica':1};
 function secaoAplicavel(tituloSecao,d){
+  if(tituloSecao==='Compressor avulso')return d.tipoCadastro==='Peça avulsa'&&d.tipo==='Compressor';
   if(d.tipoCadastro!=='Peça avulsa')return true;
   if(!MAPA_SECOES[tituloSecao])return true;
   if(!d.tipo)return true;
@@ -1111,6 +1158,7 @@ function atualizarListaCongregacoes(all){
 }
 const SECTIONS=[
  {t:'Identificação',f:[
+  {k:'situacao',l:'Situação do equipamento',type:'pick',o:['Registrado','Em manutenção','Pronto']},
   {k:'tipoCadastro',l:'Tipo de cadastro',type:'pick',o:['Equipamento completo','Peça avulsa']},
   {k:'tipo',l:'Tipo / peça',type:'select',o:d=>d.tipoCadastro==='Peça avulsa'?PARTES:TIPOS},
   {k:'modelo',l:'Modelo',type:'text'},
@@ -1143,6 +1191,18 @@ const SECTIONS=[
   {k:'correnteMedida',l:'Corrente elétrica medida (A)',type:'text'},
   {k:'superaquecimento',l:'Superaquecimento (°C)',type:'text'},
   {k:'subresfriamento',l:'Sub-resfriamento (°C)',type:'text'}]},
+ {t:'Compressor avulso',f:[
+  {k:'comp_modelo',l:'Modelo do compressor',type:'text'},
+  {k:'comp_cond',l:'Está em boas condições?',type:'yn'},
+  {k:'comp_ferrugem',l:'Está enferrujado?',type:'yn'},
+  {k:'comp_megado',l:'Foi megado?',type:'yn'},
+  {k:'comp_mega_val',l:'Valor do megômetro (MΩ)',type:'text',show:d=>d.comp_megado==='Sim'},
+  {k:'comp_bobinas',l:'As bobinas estão boas?',type:'yn'},
+  {k:'comp_terminais',l:'Os terminais estão em boas condições?',type:'yn'},
+  {k:'oleo',l:'Foi trocado o óleo?',type:'yn'},
+  {k:'comp_oleo_qtd',l:'Quantidade de óleo (ml)',type:'text'},
+  {k:'comp_oleo_tipo',l:'Tipo de óleo',type:'select',o:['Mineral','POE (éster)','PAG','Alquilbenzeno','Não sei / outro']},
+  {k:'comp_obs',l:'Observações do compressor',type:'area'}]},
  {t:'Vazamentos',f:[
   {k:'vaz_valvula',l:'Vazamento na válvula?',type:'yn'},
   {k:'vaz_serpentina',l:'Vazamento na serpentina?',type:'yn'},
@@ -1203,53 +1263,54 @@ async function setVal(k,v,disp){
 }
 
 /* ---------- navegação ---------- */
-const TITULOS={home:'Fichas de Equipamentos',os:'Ordem de Serviço',menu:'Menu',equipe:'Equipe de Manutenção',alertas:'Pendências',vistorias:'Vistorias de congregação',vistForm:'Vistoria',pmoc:'PMOC',pmocForm:'Execução PMOC',config:'Configurações',dim:'Dimensionamento',dimForm:'Novo dimensionamento',loc:'Localizador',locForm:'Localizador de equipamento',desc:'Descarte de equipamento',descForm:'Descarte',regua:'Régua P-T',qrTool:'Criar QR code',buscaTec:'Busca técnica'};
-const VIEWS={home:'#home',os:'#osView',menu:'#menuView',equipe:'#equipeView',alertas:'#alertasView',vistorias:'#vistoriasView',vistForm:'#vistFormView',pmoc:'#pmocView',pmocForm:'#pmocFormView',config:'#configView',dim:'#dimView',dimForm:'#dimFormView',loc:'#locView',locForm:'#locFormView',desc:'#descView',descForm:'#descFormView',regua:'#reguaView',qrTool:'#qrToolView',buscaTec:'#buscaTecView',form:'#formView'};
-const NAV_DE={home:'navInicio',os:'navOS',alertas:'navAlertas',menu:'navMenu',vistorias:'navMenu',equipe:'navMenu',pmoc:'navMenu',config:'navMenu',dim:'navMenu',loc:'navMenu',desc:'navMenu'};
+const TITULOS={home:'Fichas de Equipamentos',os:'Ordem de Serviço',busca:'Buscar',estoque:'Estoque de material',estoqueForm:'Item de estoque',etiquetas:'Etiquetas',equipe:'Equipe de Manutenção',alertas:'Pendências',vistorias:'Vistorias de congregação',vistForm:'Vistoria',config:'Configurações',dim:'Dimensionamento',dimForm:'Novo dimensionamento',loc:'Localizador',locForm:'Localizador de equipamento',regua:'Régua P-T',qrTool:'Criar QR code',buscaTec:'Busca técnica'};
+const VIEWS={home:'#home',os:'#osView',busca:'#buscaView',estoque:'#estoqueView',estoqueForm:'#estoqueFormView',etiquetas:'#qrToolView',equipe:'#equipeView',alertas:'#alertasView',vistorias:'#vistoriasView',vistForm:'#vistFormView',config:'#configView',dim:'#dimView',dimForm:'#dimFormView',loc:'#locView',locForm:'#locFormView',regua:'#reguaView',buscaTec:'#buscaTecView',form:'#formView'};
 let viewAtual='home';
+let osTab='todos';
 function view(name){
   viewAtual=name;
-  Object.entries(VIEWS).forEach(([k,sel])=>$(sel).classList.toggle('hide',k!==name));
+  Object.entries(VIEWS).forEach(([k,sel])=>{const el=$(sel);if(el)el.classList.toggle('hide',k!==name)});
   $('#stick').classList.toggle('hide',name!=='form');
-  const principal=['home','os','menu','alertas'].includes(name);
-  $('#btnBack').classList.toggle('hide',name==='home'||name==='os'||name==='menu');
-  $('#bottomNav').classList.toggle('hide',name==='form'||name==='vistForm'||name==='pmocForm'||name==='dimForm'||name==='locForm'||name==='descForm'||!perfil);
-  document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('on',b.id===NAV_DE[name]));
+  $('#btnBack').classList.toggle('hide',name==='home'||name==='os'||name==='loc'||name==='estoque');
   $('#title').textContent=name==='form'?(cur?cur.id:''):(TITULOS[name]||'');
-  document.body.style.paddingBottom=(name==='form'||name==='vistForm'||name==='pmocForm'||name==='dimForm'||name==='locForm'||name==='descForm'||!perfil)?'':'72px';
+  if(name==='os')renderTabs(osTab);else if(name==='loc'||name==='estoque')renderTabs(name);
+  const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');
   window.scrollTo(0,0);
 }
 window.view=view;
 async function goHome(){cur=null;view('home');renderList()}
 function irParaOS(f){
-  const el=document.querySelector('#osView .chk label[data-f="'+(f||'todos')+'"]');
+  f=f||'todos';let chip='todos';
+  if(['todos','registrado','manutencao','pronto'].includes(f))osTab=f;
+  else if(f==='pendentes')osTab='registrado';
+  else{osTab='todos';chip=f}
   view('os');
-  if(el)filtroChip(el,f||'todos');
+  document.querySelectorAll('#osView .chk label').forEach(l=>l.classList.toggle('on',l.dataset.f===chip));
+  filtroStatus=chip;
+  aplicarFiltro();
 }
 window.irParaOS=irParaOS;
 window.goHome=goHome;
 function voltarTela(){
   if(viewAtual==='vistForm')return abrirVistorias();
-  if(viewAtual==='pmocForm')return abrirPmoc();
   if(viewAtual==='dimForm')return abrirDim();
   if(viewAtual==='locForm')return abrirLoc();
-  if(viewAtual==='descForm')return abrirDescartes();
-  if(viewAtual==='pmoc'||viewAtual==='config'||viewAtual==='dim'||viewAtual==='loc'||viewAtual==='desc')return view('menu');
-  if(viewAtual==='vistorias'||viewAtual==='equipe')return view('menu');
+  if(viewAtual==='estoqueForm')return abrirEstoque();
+  if(viewAtual==='busca')return irParaOS(osTab);
   goHome();
 }
 $('#btnBack').onclick=voltarTela;
 
 /* botão voltar do celular: volta de tela em vez de fechar o app */
 (function(){
-  const OVERLAYS=['imgView','sigModal','etqModal','devModal','novModal','fotoSheet','pmFotoSheet','dmFotoSheet','lcFotoSheet','dsFotoSheet'];
+  const OVERLAYS=['drawer','imgView','sigModal','etqModal','devModal','novModal','fotoSheet','dmFotoSheet','lcFotoSheet','esFotoSheet'];
   let armado=false,t=null;
   const empurra=()=>{try{history.pushState({app:1},'')}catch(e){}};
   try{history.replaceState({app:0},'');}catch(e){}
   empurra();
   window.addEventListener('popstate',()=>{
     const aberto=OVERLAYS.map(id=>document.getElementById(id)).find(el=>el&&!el.classList.contains('hide'));
-    if(aberto){if(aberto.id==='sigModal')sgCb=null;aberto.classList.add('hide');empurra();return}
+    if(aberto){if(aberto.id==='sigModal')sgCb=null;aberto.classList.remove('open');aberto.classList.add('hide');empurra();return}
     if(viewAtual!=='home'){voltarTela();empurra();return}
     if(armado){clearTimeout(t);history.back();return}
     armado=true;toast('Pressione voltar novamente para sair');
@@ -1258,10 +1319,27 @@ $('#btnBack').onclick=voltarTela;
   });
 })();
 
+const situ=r=>(r.d&&r.d.situacao)||(r.final?'Pronto':'Registrado');
+const situKey=r=>({'Registrado':'registrado','Em manutenção':'manutencao','Pronto':'pronto'}[situ(r)]||'registrado');
+function abrirGaveta(){const d=$('#drawer');d.classList.remove('hide');requestAnimationFrame(()=>d.classList.add('open'))}
+function fecharGaveta(){const d=$('#drawer');if(d.classList.contains('hide'))return;d.classList.remove('open');setTimeout(()=>d.classList.add('hide'),240)}
+function gv(fn){fecharGaveta();setTimeout(fn,150)}
+window.abrirGaveta=abrirGaveta;window.fecharGaveta=fecharGaveta;window.gv=gv;
+const OS_TABS=[['todos','Todos'],['registrado','Registrados'],['manutencao','Em manutenção'],['pronto','Prontos'],['loc','📍 Localização'],['estoque','📦 Estoque']];
+function renderTabs(ativa){
+  const h=OS_TABS.map(([k,l])=>`<button class="${k===ativa?'on':''}" onclick="osTabClick('${k}')">${l}</button>`).join('');
+  ['osTabs','locTabs','esTabs'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.innerHTML=h;
+    const b=el.querySelector('button.on');if(b)el.scrollLeft=b.offsetLeft-el.clientWidth/2+b.offsetWidth/2;
+  });
+}
+function osTabClick(k){if(k==='loc')return abrirLoc();if(k==='estoque')return abrirEstoque();irParaOS(k)}
+window.osTabClick=osTabClick;
 function itemEquipHTML(r){
   return `<div class="item" onclick="openFicha('${r.id}')">
       ${r.fotos&&r.fotos[0]?`<img src="${r.fotos[0].dataUrl}">`:'<div class="ph"></div>'}
-      <div><b>${r.id}</b><small>${esc(r.d?.modelo||'sem modelo')} · ${esc(r.d?.tipo||'—')}${r.d?.tipoCadastro==='Peça avulsa'?' · 🔧 peça':''} ${r.d?.danificado==='Sim'?'· ⚠️ danificado':''}${!r.final?' · ⏳ pendente':''}${r.usadoEm?' · usada em '+esc(r.usadoEm):''}${r.d?.congDestino?' · 🚚 vai p/ '+esc(r.d.congDestino):''}</small></div></div>`;
+      <div><b>${r.id}</b><small>${esc(r.d?.modelo||'sem modelo')} · ${esc(r.d?.tipo||'—')}${r.d?.tipoCadastro==='Peça avulsa'?' · 🔧 peça':''} ${r.d?.danificado==='Sim'?'· ⚠️ danificado':''}${' · '+({registrado:'📝 registrado',manutencao:'🔧 em manutenção',pronto:'✅ pronto'}[situKey(r)])}${r.usadoEm?' · usada em '+esc(r.usadoEm):''}${r.d?.congDestino?' · 🚚 vai p/ '+esc(r.d.congDestino):''}</small></div></div>`;
 }
 let equipCache=[];
 let filtroStatus='todos';
@@ -1277,18 +1355,10 @@ async function renderList(){
   }
 }
 function renderStats(list){
-  const agora=new Date();
-  const total=list.length;
-  const pend=list.filter(r=>!r.final).length;
-  const mes=list.filter(r=>{
-    if(!r.final)return false;
-    const d=new Date(r.final);
-    return d.getFullYear()===agora.getFullYear()&&d.getMonth()===agora.getMonth();
-  }).length;
-  if($('#statTotal'))$('#statTotal').textContent=total;
-  if($('#statPend'))$('#statPend').textContent=pend;
-  const tb=$('#tileBadgePend');if(tb){tb.textContent=pend;tb.classList.toggle('hide',!pend)}
-  if($('#statMes'))$('#statMes').textContent=mes;
+  const n=k=>list.filter(r=>situKey(r)===k).length;
+  if($('#statReg'))$('#statReg').textContent=n('registrado');
+  if($('#statMan'))$('#statMan').textContent=n('manutencao');
+  if($('#statPro'))$('#statPro').textContent=n('pronto');
 }
 function filtroChip(el,f){
   document.querySelectorAll('#osView .chk label').forEach(l=>l.classList.remove('on'));
@@ -1300,8 +1370,8 @@ window.filtroChip=filtroChip;
 function aplicarFiltro(){
   const txt=($('#filtroTexto')?.value||'').toLowerCase().trim();
   let list=equipCache;
-  if(filtroStatus==='pendentes')list=list.filter(r=>!r.final);
-  else if(filtroStatus==='danificados')list=list.filter(r=>r.d?.danificado==='Sim');
+  if(osTab!=='todos')list=list.filter(r=>situKey(r)===osTab);
+  if(filtroStatus==='danificados')list=list.filter(r=>r.d?.danificado==='Sim');
   else if(filtroStatus==='pecas')list=list.filter(r=>r.d?.tipoCadastro==='Peça avulsa');
   else if(filtroStatus==='transito')list=list.filter(r=>r.d?.congDestino);
   if(txt){
@@ -1383,7 +1453,7 @@ window.openEquipe=openEquipe;
 
 async function newFicha(){
   const id=await nextId();
-  cur={id,criado:nowISO(),criadoEm:Date.now(),criadoPor:perfil.nome+' '+perfil.sobrenome,criadoPorUid:perfil.uid,d:{tipoCadastro:'Equipamento completo'},ts:{},fotos:[],fotosPorSecao:{},log:[],assinUrl:'',final:'',finalPor:'',pecasVinculadas:[],usadoEm:''};
+  cur={id,criado:nowISO(),criadoEm:Date.now(),criadoPor:perfil.nome+' '+perfil.sobrenome,criadoPorUid:perfil.uid,d:{tipoCadastro:'Equipamento completo',situacao:'Registrado'},ts:{},fotos:[],fotosPorSecao:{},log:[],assinUrl:'',final:'',finalPor:'',pecasVinculadas:[],usadoEm:''};
   logIt('Ficha criada');
   await dbPut(cur);
   renderForm();view('form');
@@ -1404,6 +1474,7 @@ function normId(v){v=v.trim().toUpperCase();const n=v.replace(/\D/g,'');return n
 async function searchId(){
   const raw=$('#searchBox').value;if(!raw.trim())return;
   if(/^\s*LC[-\s]?\d+\s*$/i.test(raw)){await lcAbrirPorTexto(raw);return}
+  if(/^\s*ES[-\s]?\d+\s*$/i.test(raw)){await esAbrirPorTexto(raw);return}
   const id=normId(raw);
   await openFicha(id);
 }
@@ -1474,26 +1545,32 @@ function etiquetaHTML(id,url){
     <div style="font-size:26px;font-weight:700;margin-top:10px;letter-spacing:1px">${esc(id)}</div></div>`;
 }
 let qrAtual=null;
+function normIdQualquer(v){
+  v=String(v).trim().toUpperCase();const m=v.match(/^(EQ|LC|ES)[-\s]?(\d+)$/);
+  if(m)return m[1]+'-'+String(parseInt(m[2],10)).padStart(4,'0');
+  return normId(v);
+}
 function buscarParaQr(){
   const raw=$('#qrIdInput').value;if(!raw.trim()){toast('Digite o ID.');return}
   if(typeof QRCode==='undefined'){toast('Gerador de QR ainda não carregou — verifique a internet.');return}
-  const id=normId(raw);
+  const id=normIdQualquer(raw);
   QRCode.toDataURL(id,{width:560,margin:1},async(err,url)=>{
     if(err){toast('Não foi possível gerar o QR code.');return}
     qrAtual={id,url};
-    let existe=true,rec=null;try{rec=await dbGet(id);existe=!!rec}catch(e){}
-    qrAtual.d=rec&&rec.d;
+    const d=await etqDadosPorId(id);
+    qrAtual.d=d||{};
     $('#qrToolResult').innerHTML=`<div style="text-align:center">
-      <img src="${url}" style="width:220px;height:220px">
+      <img src="${url}" style="width:200px;height:200px">
       <div style="font-size:24px;font-weight:700;letter-spacing:1px">${esc(id)}</div>
-      ${existe?'':'<small style="color:var(--warn)">⚠️ Esse ID ainda não está cadastrado.</small>'}
+      ${d?'':'<small style="color:var(--warn)">⚠️ Esse ID ainda não está cadastrado.</small>'}
       <div class="row" style="gap:8px;margin-top:12px">
-        <button class="btn" style="margin:0" onclick="imprimirQrAtual()">🖨️ Imprimir</button>
+        <button class="btn" style="margin:0" onclick="abrirEtiquetaQr()">🏷️ Etiqueta (impressora)</button>
         <button class="btn g" style="margin:0" onclick="compartilharQrAtual()">📤 Compartilhar</button>
-      </div>
-      <button class="btn" style="margin:8px 0 0" onclick="abrirEtiquetaQr()">🏷️ Imprimir etiqueta (impressora)</button></div>`;
+      </div></div>`;
   });
 }
+function abrirEtiquetas(){view('etiquetas')}
+window.abrirEtiquetas=abrirEtiquetas;
 window.buscarParaQr=buscarParaQr;
 function imprimirQrAtual(){
   if(!qrAtual)return;
@@ -1523,20 +1600,23 @@ $('#qrIdInput').addEventListener('keydown',e=>{if(e.key==='Enter')buscarParaQr()
    Preencha BUSCA_TEC_URL com a URL da função "buscaTecnica" depois do deploy.
 ======================================================== */
 const BUSCA_TEC_URL='';
-const APP_VERSAO='2026-11-20';
+const APP_VERSAO='2026-12-10';
 const NOVIDADES=[
+  ['🧭','Novo layout: menu lateral (⋮), início simplificado e abas na Ordem de Serviço (Registrados, Em manutenção, Prontos, Localização, Estoque)'],
+  ['📦','Estoque de material com entradas/saídas e busca por lupa (ex.: "compressor 60.000")'],
+  ['🏷️','Etiquetas em série e opção de trocar o QR por uma imagem ajustada à impressora'],
+  ['🧊','Compressor avulso: checklist completo (megado, bobinas, terminais, óleo, modelo)'],
+  ['🗑️','Removidos: Descarte de material e PMOC'],
   ['🏷️','Etiquetas: mais blocos de texto, QR code opcional e texto na vertical ou horizontal (vale para todas)'],
   ['📍','Localizador: edição da numeração do registro e envio de várias fotos de uma vez'],
   ['↩️','Botão voltar do celular agora volta para a tela anterior ou o menu, em vez de fechar o app'],
-  ['♻️','Novo módulo Descarte de equipamento: fotos, descrição, local de descarte, assinatura de quem descartou e termo em PDF'],
   ['📍','Novo Localizador de equipamento: registro simples com tipo, BTU/h, endereço no mapa, observações, fotos e etiqueta com QR'],
   ['🖼️','Fotos maiores nas fichas, com toque para ampliar em tela cheia; histórico de procedimentos removido da ficha e do PDF'],
   ['📐','Novo módulo Dimensionamento: carga térmica por ambiente, equipamentos sugeridos, localização no mapa, fotos do local e relatório em PDF'],
-  ['🌙','Tema escuro (automático, claro ou escuro) e avisos no celular com PMOC vencido e fichas pendentes, em Configurações'],
+  ['🌙','Tema escuro (automático, claro ou escuro) e avisos no celular com fichas pendentes, em Configurações'],
   ['👤','Foto de perfil: puxada automaticamente de quem entra com o Google, ou escolhida em Configurações'],
   ['📖','Manuais de equipamentos e fichas técnicas de compressor: digite o modelo e abra a busca em PDF, em sites de manuais e em vídeos'],
-  ['⚙️','Nova aba Configurações: dados da conta, padrão da etiqueta, dados do PMOC e busca de atualização do app'],
-  ['📑','Novo módulo PMOC: checklist de manutenção preventiva, medições, fotos antes e depois, assinaturas na tela, relatório em PDF e aviso da próxima manutenção'],
+  ['⚙️','Nova aba Configurações: dados da conta, padrão da etiqueta e busca de atualização do app'],
   ['🏷️','Impressão de etiquetas com QR code direto na impressora térmica por Bluetooth, com escolha de tamanho e conteúdo'],
   ['🏛️','Vistorias de congregação com checklist por máquina, endereço (busca no mapa ou localização) e PDF em A4'],
   ['📷','Ao adicionar fotos, é possível tirar a foto na hora ou escolher da galeria'],
@@ -1557,7 +1637,6 @@ const DEV_INFO={
   manual:['📖','Manuais de equipamentos','Pesquisa automática do manual em PDF a partir do modelo informado, com visualização diretamente no aplicativo.'],
   compressor:['🧊','Compressor','Consulta da ficha técnica em PDF a partir do modelo do compressor, com visualização diretamente no aplicativo.'],
   vistorias:['🏛️','Vistorias de congregação','Registro e histórico das vistorias técnicas realizadas em cada congregação.'],
-  descarte:['♻️','Descarte de equipamento','Controle dos equipamentos baixados e descartados, com motivo e data.'],
   config:['⚙️','Configurações','Ajustes do aplicativo e da conta do usuário.'],
   pendentes:['⏳','Pendentes','Lista as fichas abertas que ainda não foram finalizadas.'],
   danificados:['⚠️','Danificados','Exibe os equipamentos classificados como danificados, com o defeito registrado.'],
@@ -1873,130 +1952,15 @@ function imprimirVist(){
 }
 window.addMaquina=addMaquina;window.removerMaquina=removerMaquina;window.excluirVist=excluirVist;window.imprimirVist=imprimirVist;
 /* ========================================================
-   PMOC — Plano de Manutenção, Operação e Controle
-   Coleção "pmoc" (Firestore), 4 tipos de documento (campo "kind"):
-   config (responsável técnico) · plano (por equipamento) · exec (execução) · midia (fotos+assinaturas da execução)
+   UTILITÁRIOS COMPARTILHADOS — datas, compressão de foto, assinatura na tela
    ======================================================== */
-const PM_ITENS=[
-  ['filtros','Limpeza dos filtros de ar'],['serpEvap','Limpeza da serpentina evaporadora'],['serpCond','Limpeza da serpentina condensadora'],
-  ['bandeja','Limpeza da bandeja e verificação do dreno'],['ventEvap','Ventilador / motor da evaporadora'],['ventCond','Ventilador / motor da condensadora'],
-  ['eletrica','Aperto das conexões elétricas'],['capac','Capacitor / contator / placa'],['isol','Isolamento térmico das tubulações'],
-  ['ruido','Ruídos e vibrações anormais'],['controle','Controle remoto / termostato'],['carga','Carga de fluido refrigerante']
-];
-const PM_STATUS=['Conforme','Corrigido','Pendente','N/A'];
-const PM_MED=[['tensao','Tensão (V)'],['corrente','Corrente (A)'],['succ','Pressão de sucção (psi)'],['descarga','Pressão de descarga (psi)'],['tIns','Temp. insuflamento (°C)'],['tRet','Temp. retorno (°C)']];
-const PM_PER=[[1,'Mensal'],[3,'Trimestral'],[6,'Semestral'],[12,'Anual']];
-let pm=null,pmTimer=null,pmMidiaSujo=false,pmRT={nome:'',crea:'',art:'',empresa:''};
-const pmErro=e=>toast(e&&e.code==='permission-denied'?'Sem permissão no Firestore: publique a regra da coleção "pmoc" (ver instruções).':'Não foi possível salvar/carregar o PMOC.');
 const pmHoje=()=>new Date().toISOString().slice(0,10);
 const pmBR=d=>d?d.split('-').reverse().join('/'):'—';
-function pmSomaMeses(d,m){const x=new Date(d+'T12:00:00');x.setMonth(x.getMonth()+m);return x.toISOString().slice(0,10)}
-
-async function abrirPmoc(){
-  view('pmoc');
-  $('#pmHist').innerHTML='<small style="color:var(--mut)">Carregando…</small>';
-  try{
-    try{const c=await getDoc(doc(db,'pmoc','config'));if(c.exists())pmRT={...pmRT,...(c.data().rt||{})}}catch(e){}
-    ['nome','crea','art','empresa'].forEach(k=>{const el=$('#pmRT_'+k);if(el)el.value=pmRT[k]||''});
-    if(!equipCache.length){try{equipCache=await dbAll()}catch(e){}}
-    $('#pmEquipList').innerHTML=equipCache.map(r=>`<option value="${esc(r.id)}">${esc((r.d&&r.d.modelo)||'')}</option>`).join('');
-    const [sp,se]=await Promise.all([getDocs(query(collection(db,'pmoc'),where('kind','==','plano'))),getDocs(query(collection(db,'pmoc'),where('kind','==','exec')))]);
-    const planos=sp.docs.map(d=>d.data()).sort((a,b)=>(a.proxima||'').localeCompare(b.proxima||''));
-    const execs=se.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.criadoEm||0)-(a.criadoEm||0)).slice(0,40);
-    const hj=pmHoje(),em30=pmSomaMeses(hj,1);
-    $('#pmPlanos').innerHTML=planos.length?planos.map(p=>{
-      const venc=p.proxima&&p.proxima<hj,perto=p.proxima&&p.proxima<=em30;
-      return `<div class="item" onclick="pmocNova('${esc(p.equipId)}')"><div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:20px;background:${venc?'var(--noBg)':perto?'var(--warn2)':'var(--pri2)'};border-radius:50%;width:42px;height:42px">${venc?'⛔':perto?'⏰':'✅'}</div>
-      <div><b>${esc(p.equipId)}</b><small>Próxima: ${pmBR(p.proxima)}${venc?' · <span style="color:var(--no)">vencida</span>':''} · ${(PM_PER.find(x=>x[0]===p.meses)||[0,'—'])[1]}</small></div></div>`}).join('')
-      :'<small style="color:var(--mut)">Nenhum equipamento com plano ainda. O plano é criado ao finalizar a primeira execução.</small>';
-    $('#pmHist').innerHTML=execs.length?execs.map(r=>`<div class="item" onclick="pmocAbrir('${r.id}')"><div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--pri2);border-radius:50%;width:42px;height:42px">📑</div>
-      <div><b>${esc(r.equipId)}</b><small>${pmBR(r.data)} · ${esc((r.eq&&r.eq.cong)||'')} · ${r.final?'✔ finalizada':'⏳ em andamento'}</small></div></div>`).join('')
-      :'<small style="color:var(--mut)">Nenhuma execução registrada ainda.</small>';
-  }catch(e){$('#pmHist').innerHTML='<small style="color:var(--no)">Não foi possível carregar.</small>';pmErro(e)}
-}
-async function pmocSalvarRT(){
-  pmRT={...pmRT,nome:$('#pmRT_nome').value.trim(),crea:$('#pmRT_crea').value.trim(),art:$('#pmRT_art').value.trim(),empresa:$('#pmRT_empresa').value.trim()};
-  try{await setDoc(doc(db,'pmoc','config'),{kind:'config',rt:pmRT});toast('Responsável técnico salvo ✔')}catch(e){pmErro(e)}
-}
-function pmocNovaBusca(){const id=($('#pmEquipIn').value||'').trim().toUpperCase();if(!id){toast('Digite ou escolha o ID do equipamento.');return}pmocNova(id)}
-async function pmocNova(equipId){
-  let r=equipCache.find(x=>x.id===equipId);
-  if(!r){try{r=await dbGet(equipId)}catch(e){}}
-  if(!r){toast('Equipamento '+equipId+' não encontrado.');return}
-  const d=r.d||{};
-  let meses=pmRT.perPadrao||3;
-  try{const p=await getDoc(doc(db,'pmoc','plano_'+equipId));if(p.exists())meses=p.data().meses||3}catch(e){}
-  const id=doc(collection(db,'pmoc')).id;
-  pm={id,kind:'exec',equipId,eq:{modelo:d.modelo||'',cap:d.capacidade||'',tipo:d.tipo||'',local:d.local||'',cong:(/^sem\s+destino$/i.test(d.congDestino||'')?'':d.congDestino)||d.congOrigem||''},
-    data:pmHoje(),meses,checklist:{},med:{},obs:'',nomeCli:'',tecnico:perfil.nome+' '+perfil.sobrenome,tecFuncao:perfil.funcao||'',rt:{...pmRT},
-    criadoEm:Date.now(),criadoPorUid:perfil.uid,final:'',midia:{antes:[],depois:[],assTec:'',assCli:''}};
-  pmMidiaSujo=true;pmocRender();view('pmocForm');pmocSalvarAgora();
-}
-async function pmocAbrir(id){
-  try{
-    const [s,m]=await Promise.all([getDoc(doc(db,'pmoc',id)),getDoc(doc(db,'pmoc','m_'+id))]);
-    if(!s.exists()){toast('Execução não encontrada.');return}
-    pm={id,...s.data()};pm.midia=m.exists()?{antes:[],depois:[],assTec:'',assCli:'',...m.data()}:{antes:[],depois:[],assTec:'',assCli:''};
-    pmMidiaSujo=false;pmocRender();view('pmocForm');
-  }catch(e){pmErro(e)}
-}
-const pmDono=()=>pm&&pm.criadoPorUid===perfil.uid&&!pm.final;
-function pmocSalvar(){clearTimeout(pmTimer);pmTimer=setTimeout(pmocSalvarAgora,700)}
-async function pmocSalvarAgora(){
-  if(!pm||!pmDono())return;
-  const {id,midia,...data}=pm;
-  try{
-    await setDoc(doc(db,'pmoc',id),data);
-    if(pmMidiaSujo){await setDoc(doc(db,'pmoc','m_'+id),{kind:'midia',execId:id,...midia});pmMidiaSujo=false}
-    const t=$('#pmSaved');if(t)t.textContent='✔ Salvo';
-  }catch(e){pmErro(e)}
-}
-function pmocRender(){
-  const ro=!pmDono(),dis=ro?'disabled':'';
-  const chips=(k,val)=>`<div class="vchips">${PM_STATUS.map(o=>`<button type="button" class="vchip${val===o?' on '+(o==='Conforme'||o==='Corrigido'?'good':o==='Pendente'?'bad':''):''}" ${dis} onclick="pmocSet('${k}','${o}')">${o}</button>`).join('')}</div>`;
-  const fotos=(tp)=>`<div style="display:flex;flex-wrap:wrap;gap:8px">${pm.midia[tp].map((f,i)=>`<div style="position:relative"><img src="${f}" style="width:calc(50% - 4px);aspect-ratio:4/3;height:auto;object-fit:cover;border-radius:12px;border:1px solid var(--bd);cursor:zoom-in">${ro?'':`<button type="button" onclick="pmocDelFoto('${tp}',${i})" style="position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--no);color:#fff">✕</button>`}</div>`).join('')}</div>${ro||pm.midia[tp].length>=4?'':`<button type="button" class="btn g" style="margin-top:8px;padding:10px" onclick="pmocFoto('${tp}')">📷 Adicionar foto (${tp==='antes'?'antes':'depois'})</button>`}`;
-  const sig=(k,tit)=>`<div style="flex:1;min-width:140px"><small style="color:var(--mut)">${tit}</small><div style="border:1px dashed var(--bd);border-radius:10px;height:84px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden">${pm.midia[k]?`<img src="${pm.midia[k]}" style="max-height:80px;max-width:100%">`:'<small style="color:var(--mut)">sem assinatura</small>'}</div>${ro?'':`<button type="button" class="btn g" style="margin-top:6px;padding:9px" onclick="pmocAssinar('${k}')">✍️ ${pm.midia[k]?'Refazer':'Assinar'}</button>`}</div>`;
-  $('#pmForm').innerHTML=`
-  <div class="card"><h2>${esc(pm.equipId)} <small style="color:var(--mut);font-weight:400">· ${esc(pm.eq.modelo)} ${esc(pm.eq.cap)}</small></h2>
-    <small style="color:var(--mut)">${esc(pm.eq.cong)}${pm.eq.local?' · '+esc(pm.eq.local):''}</small>
-    <div class="row" style="gap:8px;margin-top:10px"><div style="flex:1"><label>Data</label><input type="date" value="${esc(pm.data)}" ${dis} oninput="pmocCampo('data',this.value)"></div>
-    <div style="flex:1"><label>Periodicidade</label><select ${dis} onchange="pmocCampo('meses',+this.value)">${PM_PER.map(p=>`<option value="${p[0]}"${p[0]===pm.meses?' selected':''}>${p[1]}</option>`).join('')}</select></div></div>
-    <small style="color:var(--mut)">Próxima manutenção prevista: <b>${pmBR(pmSomaMeses(pm.data,pm.meses))}</b></small></div>
-  <div class="card"><h2>Fotos — antes</h2>${fotos('antes')}</div>
-  <div class="card"><h2>Checklist de manutenção</h2>${PM_ITENS.map(([k,l])=>`<div style="margin:10px 0"><div style="font-size:14px;font-weight:600;margin-bottom:4px">${l}</div>${chips(k,pm.checklist[k])}</div>`).join('')}</div>
-  <div class="card"><h2>Medições</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${PM_MED.map(([k,l])=>`<div><label>${l}</label><input inputmode="decimal" value="${esc(pm.med[k]||'')}" ${dis} oninput="pmocMed('${k}',this.value)"></div>`).join('')}</div></div>
-  <div class="card"><h2>Fotos — depois</h2>${fotos('depois')}</div>
-  <div class="card"><h2>Observações</h2><textarea rows="3" ${dis} oninput="pmocCampo('obs',this.value)" style="width:100%">${esc(pm.obs)}</textarea></div>
-  <div class="card"><h2>Assinaturas</h2>
-    <div style="font-size:13px;margin-bottom:6px">Responsável técnico: <b>${esc(pm.rt.nome||'não informado')}</b>${pm.rt.crea?' · CREA '+esc(pm.rt.crea):''}${pm.rt.art?' · ART '+esc(pm.rt.art):''}</div>
-    <label>Quem acompanhou (igreja / congregação)</label><input value="${esc(pm.nomeCli)}" ${dis} oninput="pmocCampo('nomeCli',this.value)">
-    <div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap">${sig('assTec','Técnico: '+esc(pm.tecnico))}${sig('assCli','Cliente / igreja')}</div></div>
-  <small id="pmSaved" style="color:var(--mut)">${ro?(pm.final?'Finalizada em '+esc(pm.final.slice(0,10).split('-').reverse().join('/')):'Somente o autor pode editar'):''}</small>
-  <button class="btn" onclick="pmocPdf()">📄 Gerar relatório PDF</button>
-  ${ro?'':'<button class="btn" style="background:var(--ok)" onclick="pmocFinalizar()">✔ Finalizar e agendar próxima</button>'}
-  ${pm.criadoPorUid===perfil.uid?'<button class="btn g" style="color:var(--no);border-color:var(--no)" onclick="pmocExcluir()">🗑️ Excluir execução</button>':''}`;
-}
-function pmocSet(k,v){if(!pmDono())return;pm.checklist[k]=pm.checklist[k]===v?'':v;pmocRender();pmocSalvar()}
-function pmocMed(k,v){pm.med[k]=v;pmocSalvar()}
-function pmocCampo(k,v){pm[k]=v;if(k==='data'||k==='meses')pmocRender();pmocSalvar()}
 function pmocCompress(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=560,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.6))};img.src=u})}
-let pmFotoTp=null;
-function pmocFoto(tp){pmFotoTp=tp;$('#pmFotoSheet').classList.remove('hide')}
-function pmocFotoFecha(){$('#pmFotoSheet').classList.add('hide')}
-function pmocFotoOrigem(modo){
-  pmocFotoFecha();const tp=pmFotoTp;if(!tp||!pmDono())return;
-  const i=document.createElement('input');i.type='file';i.accept='image/*';if(modo==='camera')i.setAttribute('capture','environment');
-  i.onchange=async e=>{
-    const f=e.target.files[0];if(!f)return;toast('Processando foto…');
-    try{pm.midia[tp].push(await pmocCompress(f));pmMidiaSujo=true;pmocRender();pmocSalvarAgora()}catch(x){toast('Falha ao processar a foto.')}
-  };i.click();
-}
-function pmocDelFoto(tp,i){if(!pmDono())return;if(confirm('Remover esta foto?')){pm.midia[tp].splice(i,1);pmMidiaSujo=true;pmocRender();pmocSalvar()}}
-/* assinatura na tela */
-let sgK=null,sgC=null,sgX=null,sgDesenhou=false,sgCb=null;
+let sgC=null,sgX=null,sgDesenhou=false,sgCb=null;
 function pmocAssinar(k,cb){
-  sgK=k;sgCb=cb||null;$('#sigModal').classList.remove('hide');sgC=$('#sigCanvas');
-  const w=Math.min(window.innerWidth-48,420),h=160,dpr=1;sgC.width=w;sgC.height=h;sgC.style.width=w+'px';sgC.style.height=h+'px';
+  sgCb=cb||null;$('#sigModal').classList.remove('hide');sgC=$('#sigCanvas');
+  const w=Math.min(window.innerWidth-48,420),h=160;sgC.width=w;sgC.height=h;sgC.style.width=w+'px';sgC.style.height=h+'px';
   sgX=sgC.getContext('2d');sgX.fillStyle='#fff';sgX.fillRect(0,0,w,h);sgX.lineWidth=2.2;sgX.lineCap='round';sgX.strokeStyle='#000';sgDesenhou=false;
   let des=false;
   const pos=e=>{const r=sgC.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -2008,59 +1972,11 @@ function pmocSigLimpar(){if(!sgX)return;sgX.fillStyle='#fff';sgX.fillRect(0,0,sg
 function pmocSigOk(){
   if(!sgDesenhou){toast('Faça a assinatura antes de confirmar.');return}
   const url=sgC.toDataURL('image/png');$('#sigModal').classList.add('hide');
-  if(sgCb){const cb=sgCb;sgCb=null;cb(url);return}
-  pm.midia[sgK]=url;pmMidiaSujo=true;pmocRender();pmocSalvarAgora();
+  if(sgCb){const cb=sgCb;sgCb=null;cb(url)}
 }
 function pmocSigFechar(){sgCb=null;$('#sigModal').classList.add('hide')}
-async function pmocFinalizar(){
-  if(!pmDono())return;
-  const falt=PM_ITENS.filter(([k])=>!pm.checklist[k]).length;
-  if(falt&&!confirm(falt+' item(ns) do checklist sem marcação. Finalizar mesmo assim?'))return;
-  if(!pm.midia.assTec){toast('É necessária a assinatura do técnico.');return}
-  pm.final=new Date().toISOString();pm.proxima=pmSomaMeses(pm.data,pm.meses);
-  try{
-    await pmocSalvarAgora();
-    await setDoc(doc(db,'pmoc','plano_'+pm.equipId),{kind:'plano',equipId:pm.equipId,meses:pm.meses,ultima:pm.data,proxima:pm.proxima,eq:pm.eq});
-    toast('PMOC finalizado ✔ Próxima: '+pmBR(pm.proxima));pmocRender();
-  }catch(e){pm.final='';pmErro(e)}
-}
-async function pmocExcluir(){
-  if(!pm||pm.criadoPorUid!==perfil.uid)return;if(!confirm('Excluir esta execução PMOC?'))return;
-  try{await deleteDoc(doc(db,'pmoc',pm.id));try{await deleteDoc(doc(db,'pmoc','m_'+pm.id))}catch(e){}toast('Execução excluída.');abrirPmoc()}catch(e){pmErro(e)}
-}
-function pmocPdf(){
-  const td='border:1px solid #999;padding:3px 6px;';const rt=pm.rt||{};
-  const per=(PM_PER.find(x=>x[0]===pm.meses)||[0,''])[1];
-  const prox=pmBR(pm.proxima||pmSomaMeses(pm.data,pm.meses));
-  const fotos=(tp,t)=>pm.midia[tp].length?`<div style="margin-top:8px;break-inside:avoid"><b style="color:#0b5cab;font-size:12px">${t}</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${pm.midia[tp].map(f=>`<img src="${f}" style="width:31%;max-height:150px;object-fit:contain;border:1px solid #bbb">`).join('')}</div></div>`:'';
-  $('#print').innerHTML=`<div class="pmPrint" style="font-family:Arial,sans-serif;color:#000;font-size:11px">
-   <div style="display:flex;align-items:center;gap:10px;border-bottom:2px solid #0b5cab;padding-bottom:6px">
-     <img src="icon-192.png" style="width:44px;height:44px;border-radius:8px">
-     <div style="flex:1"><div style="font-size:15px;font-weight:700;color:#0b5cab">RELATÓRIO PMOC — MANUTENÇÃO PREVENTIVA</div>
-     <div style="font-size:10px;color:#555">Plano de Manutenção, Operação e Controle · Assembleia de Deus — Templo Central</div></div>
-     <div style="text-align:right;font-size:11px"><b>Data:</b> ${pmBR(pm.data)}<br><b>Periodicidade:</b> ${per}</div></div>
-   <table style="width:100%;border-collapse:collapse;margin-top:8px"><tr><td style="${td}background:#e7f0fa;width:22%"><b>Equipamento</b></td><td style="${td}">${esc(pm.equipId)}</td><td style="${td}background:#e7f0fa;width:22%"><b>Modelo / capacidade</b></td><td style="${td}">${esc(pm.eq.modelo)} ${esc(pm.eq.cap)}</td></tr>
-   <tr><td style="${td}background:#e7f0fa"><b>Tipo</b></td><td style="${td}">${esc(pm.eq.tipo)}</td><td style="${td}background:#e7f0fa"><b>Congregação / local</b></td><td style="${td}">${esc(pm.eq.cong)} ${esc(pm.eq.local)}</td></tr>
-   <tr><td style="${td}background:#e7f0fa"><b>Responsável técnico</b></td><td style="${td}">${esc(rt.nome||'')}</td><td style="${td}background:#e7f0fa"><b>CREA / ART</b></td><td style="${td}">${esc(rt.crea||'')} ${rt.art?'/ '+esc(rt.art):''}</td></tr>
-   ${rt.empresa?`<tr><td style="${td}background:#e7f0fa"><b>Empresa</b></td><td style="${td}" colspan="3">${esc(rt.empresa)}</td></tr>`:''}</table>
-   <div style="margin-top:10px;font-weight:700;color:#0b5cab;font-size:12px">Checklist de manutenção</div>
-   <table style="width:100%;border-collapse:collapse;margin-top:3px">${PM_ITENS.map(([k,l])=>`<tr><td style="${td}">${l}</td><td style="${td}width:90px;text-align:center;font-weight:700;color:${pm.checklist[k]==='Pendente'?'#c0392b':'#1a8f4c'}">${esc(pm.checklist[k]||'—')}</td></tr>`).join('')}</table>
-   <div style="margin-top:10px;font-weight:700;color:#0b5cab;font-size:12px">Medições</div>
-   <table style="width:100%;border-collapse:collapse;margin-top:3px"><tr>${PM_MED.map(([k,l])=>`<td style="${td}background:#e7f0fa;text-align:center;font-size:10px">${l}</td>`).join('')}</tr><tr>${PM_MED.map(([k])=>`<td style="${td}text-align:center">${esc(pm.med[k]||'—')}</td>`).join('')}</tr></table>
-   <div style="margin-top:10px"><b style="color:#0b5cab;font-size:12px">Observações</b><div style="border:1px solid #999;min-height:34px;padding:4px;margin-top:3px;white-space:pre-wrap">${esc(pm.obs)}</div></div>
-   <div style="margin-top:8px"><b>Próxima manutenção prevista:</b> ${prox}</div>
-   ${fotos('antes','Fotos — antes da manutenção')}${fotos('depois','Fotos — depois da manutenção')}
-   <div style="display:flex;gap:20px;margin-top:18px;break-inside:avoid">
-     <div style="flex:1;text-align:center"><div style="height:64px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #000">${pm.midia.assTec?`<img src="${pm.midia.assTec}" style="max-height:60px">`:''}</div><div style="font-size:10px">Técnico: ${esc(pm.tecnico)}${pm.tecFuncao?' ('+esc(pm.tecFuncao)+')':''}</div></div>
-     <div style="flex:1;text-align:center"><div style="height:64px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #000">${pm.midia.assCli?`<img src="${pm.midia.assCli}" style="max-height:60px">`:''}</div><div style="font-size:10px">Cliente / igreja${pm.nomeCli?': '+esc(pm.nomeCli):''}</div></div></div>
-   <div style="font-size:8px;color:#777;margin-top:8px">${pm.final?'Finalizado em '+new Date(pm.final).toLocaleString('pt-BR'):'Rascunho — ainda não finalizado'}</div></div>`;
-  const old=document.title;document.title='PMOC_'+pm.equipId+'_'+pm.data;
-  setTimeout(()=>{window.print();document.title=old},300);
-}
-window.abrirPmoc=abrirPmoc;window.pmocSalvarRT=pmocSalvarRT;window.pmocNovaBusca=pmocNovaBusca;window.pmocNova=pmocNova;window.pmocAbrir=pmocAbrir;
-window.pmocSet=pmocSet;window.pmocMed=pmocMed;window.pmocCampo=pmocCampo;window.pmocFoto=pmocFoto;window.pmocFotoFecha=pmocFotoFecha;window.pmocFotoOrigem=pmocFotoOrigem;
-window.pmocDelFoto=pmocDelFoto;window.pmocAssinar=pmocAssinar;window.pmocSigLimpar=pmocSigLimpar;window.pmocSigOk=pmocSigOk;window.pmocSigFechar=pmocSigFechar;
-window.pmocFinalizar=pmocFinalizar;window.pmocExcluir=pmocExcluir;window.pmocPdf=pmocPdf;window.pmocDaFicha=()=>pmocNova(cur.id);
+window.pmocAssinar=pmocAssinar;window.pmocSigLimpar=pmocSigLimpar;window.pmocSigOk=pmocSigOk;window.pmocSigFechar=pmocSigFechar;
+
 
 /* ========================================================
    CONFIGURAÇÕES — conta, etiqueta (padrão deste celular), PMOC, app
@@ -2077,9 +1993,6 @@ async function abrirConfig(){
   $('#cfVersao').textContent='Versão '+APP_VERSAO;
   try{$('#cfTema').value=localStorage.getItem('tema')||'auto'}catch(e){}
   cfAvisosAtualiza();
-  try{const s=await getDoc(doc(db,'pmoc','config'));if(s.exists())pmRT={...pmRT,...(s.data().rt||{})}}catch(e){}
-  $('#cfRTnome').value=pmRT.nome||'';$('#cfRTcrea').value=pmRT.crea||'';$('#cfRTart').value=pmRT.art||'';$('#cfRTemp').value=pmRT.empresa||'';
-  $('#cfPer').innerHTML=PM_PER.map(x=>`<option value="${x[0]}"${x[0]===(pmRT.perPadrao||3)?' selected':''}>${x[1]}</option>`).join('');
 }
 async function cfSalvarConta(){
   const nome=$('#cfNome').value.trim(),sobrenome=$('#cfSobrenome').value.trim(),funcao=$('#cfFuncao').value.trim(),telefone=$('#cfTel').value.trim();
@@ -2098,13 +2011,9 @@ async function cfSenha(){
   try{await sendPasswordResetEmail(auth,perfil.email);toast('E-mail enviado. Confira a caixa de entrada e o spam.')}catch(e){toast('Não foi possível enviar o e-mail.')}
 }
 function cfSalvarEtiqueta(){
-  const c={w:+$('#cfEW').value||40,h:+$('#cfEH').value||30,gap:+$('#cfEGap').value||0,inv:$('#cfEInv').checked,dens:+$('#cfEDens').value||8,fs:+$('#cfEFs').value||100,
+  const c={...etqCfg(),w:+$('#cfEW').value||40,h:+$('#cfEH').value||30,gap:+$('#cfEGap').value||0,inv:$('#cfEInv').checked,dens:+$('#cfEDens').value||8,fs:+$('#cfEFs').value||100,
     show:{id:$('#cfEId').checked,cong:$('#cfECong').checked,modelo:$('#cfEMod').checked,data:$('#cfEData').checked}};
   try{localStorage.setItem('etqCfg',JSON.stringify(c));toast('Padrão da etiqueta salvo neste celular ✔')}catch(e){toast('Não foi possível salvar.')}
-}
-async function cfSalvarPmoc(){
-  pmRT={...pmRT,nome:$('#cfRTnome').value.trim(),crea:$('#cfRTcrea').value.trim(),art:$('#cfRTart').value.trim(),empresa:$('#cfRTemp').value.trim(),perPadrao:+$('#cfPer').value||3};
-  try{await setDoc(doc(db,'pmoc','config'),{kind:'config',rt:pmRT});toast('Dados do PMOC salvos ✔')}catch(e){pmErro(e)}
 }
 async function cfBuscarAtualizacao(){
   toast('Procurando atualização…');
@@ -2123,7 +2032,7 @@ async function cfLimparCache(){
   }catch(e){}
   location.reload();
 }
-window.abrirConfig=abrirConfig;window.cfSalvarConta=cfSalvarConta;window.cfSenha=cfSenha;window.cfSalvarEtiqueta=cfSalvarEtiqueta;window.cfSalvarPmoc=cfSalvarPmoc;
+window.abrirConfig=abrirConfig;window.cfSalvarConta=cfSalvarConta;window.cfSenha=cfSenha;window.cfSalvarEtiqueta=cfSalvarEtiqueta;
 window.cfBuscarAtualizacao=cfBuscarAtualizacao;window.cfLimparCache=cfLimparCache;window.cfNovidades=()=>mostrarNovidades(true);
 
 
@@ -2202,12 +2111,6 @@ async function avisosLocais(forcar){
     const linhas=[];
     const pend=(equipCache||[]).filter(r=>!r.final).length;
     if(pend)linhas.push(pend+(pend===1?' ficha pendente':' fichas pendentes'));
-    const sp=await getDocs(query(collection(db,'pmoc'),where('kind','==','plano')));
-    const pl=sp.docs.map(d=>d.data());
-    const lim=new Date(Date.now()+7*864e5).toISOString().slice(0,10);
-    const venc=pl.filter(p=>p.proxima&&p.proxima<hoje).length,prox=pl.filter(p=>p.proxima&&p.proxima>=hoje&&p.proxima<=lim).length;
-    if(venc)linhas.push(venc+' PMOC vencido'+(venc>1?'s':''));
-    if(prox)linhas.push(prox+' PMOC a vencer nos próximos 7 dias');
     if(!linhas.length)return;
     const reg=window.__swReg||(await navigator.serviceWorker.getRegistration());
     if(!reg)return;
@@ -2471,7 +2374,7 @@ Object.assign(window,{dimMarca,abrirDim,dimNovo,dimAbrir,dimCampo,dimAmb,dimAddA
 
 
 document.addEventListener('click',e=>{
-  const im=e.target.closest&&e.target.closest('.fotos img,#pmForm img,#dmForm img,#lcForm img,#dsForm img');
+  const im=e.target.closest&&e.target.closest('.fotos img,#dmForm img,#lcForm img,#esForm img');
   if(!im||!im.src||im.closest('#sigModal'))return;
   const v=document.getElementById('imgView');v.querySelector('img').src=im.src;v.classList.remove('hide');
 });
@@ -2618,138 +2521,206 @@ async function lcExcluir(){
 Object.assign(window,{lcEditId,abrirLoc,lcFiltra,lcNovo,lcAbrir,lcCampo,lcTipo,lcEtiqueta,lcBuscarEnd,lcEscolhe,lcLocal,lcFoto,lcFotoFecha,lcFotoOrigem,lcDelFoto,lcExcluir});
 
 /* ========================================================
-   DESCARTE DE EQUIPAMENTO — registro com fotos, descrição, local de descarte e assinatura
-   Coleção "descartes"; código DS-0001 (contador em counters/descartes)
+   ESTOQUE DE MATERIAL — coleção "estoque" (ES-0001…), entradas e saídas com histórico
+   + BUSCA (lupa): estoque + peças avulsas + equipamentos, ex.: "compressor 60.000"
    ======================================================== */
-let ds=null,dsTimer=null,dsLista=[],dsSalvando=false;
-const dsErro=e=>toast(e&&e.code==='permission-denied'?'Sem permissão no Firestore: publique a regra da coleção "descartes".':'Não foi possível salvar/carregar o descarte.');
-async function dsProxId(){
-  const ref=doc(db,'counters','descartes');
-  const n=await runTransaction(db,async tx=>{const s=await tx.get(ref);const c=s.exists()?s.data().next:1;tx.set(ref,{next:c+1});return c});
-  return 'DS-'+String(n).padStart(4,'0');
+const ES_TIPOS=['Compressor','Motor ventilador','Placa eletrônica','Capacitor','Contator','Sensor','Válvula','Controle remoto','Gás refrigerante','Óleo','Tubulação / cobre','Filtro','Outro'];
+const ES_UN=['un','kg','m','L','rolo','kit'];
+const ES_ICO={'Compressor':'🧊','Motor ventilador':'🌀','Placa eletrônica':'🔲','Capacitor':'🔋','Contator':'⚡','Sensor':'🌡️','Válvula':'🔩','Controle remoto':'🎛️','Gás refrigerante':'🫧','Óleo':'🛢️','Tubulação / cobre':'🧵','Filtro':'🧽','Outro':'📦'};
+let es=null,esTimer=null,esLista=[],esSalvando=false,esTipoFiltro='';
+const esErro=e=>toast(e&&e.code==='permission-denied'?'Sem permissão no Firestore: publique a regra da coleção "estoque".':'Não foi possível salvar/carregar o estoque.');
+async function esProxId(){
+  const ref=doc(db,'counters','estoque');
+  const n=await runTransaction(db,async tx=>{
+    const s=await tx.get(ref);let c=s.exists()?s.data().next:1;
+    for(let i=0;i<500;i++){const e=await tx.get(doc(db,'estoque','ES-'+String(c).padStart(4,'0')));if(!e.exists())break;c++}
+    tx.set(ref,{next:c+1});return c});
+  return 'ES-'+String(n).padStart(4,'0');
 }
-async function abrirDescartes(){
-  view('desc');$('#dsList').innerHTML='<small style="color:var(--mut)">Carregando…</small>';
+const esQtdFmt=r=>{const q=Number(r.quantidade)||0;return String(Math.round(q*100)/100).replace('.',',')+' '+(r.unidade||'un')};
+const esClasse=r=>{const q=Number(r.quantidade)||0;return q<=0?'zero':(r.minimo!==''&&r.minimo!=null&&q<=Number(r.minimo)?'low':'')};
+async function esCarregar(){
+  const s=await getDocs(collection(db,'estoque'));
+  esLista=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.tipo||'').localeCompare(b.tipo||'','pt-BR')||(a.descricao||'').localeCompare(b.descricao||'','pt-BR'));
+  return esLista;
+}
+async function abrirEstoque(){
+  view('estoque');$('#esList').innerHTML='<small style="color:var(--mut)">Carregando…</small>';
+  try{await esCarregar();esFiltra()}catch(e){$('#esList').innerHTML='<small style="color:var(--no)">Não foi possível carregar.</small>';esErro(e)}
+}
+function esFiltra(){
+  const q=(($('#esBusca')||{}).value||'').trim();
+  const l=esLista.filter(r=>(!esTipoFiltro||r.tipo===esTipoFiltro)&&(!q||buscaCasa(q,[r.id,r.tipo,r.descricao,r.capacidade,r.local,r.obs].join(' '))));
+  const tipos=[...new Set(esLista.map(r=>r.tipo).filter(Boolean))];
+  $('#esChips').innerHTML=tipos.length?`<label class="${esTipoFiltro?'':'on'}" onclick="esTipo('')">Todos</label>`+tipos.map(t=>`<label class="${esTipoFiltro===t?'on':''}" onclick="esTipo('${esc(t)}')">${ES_ICO[t]||'📦'} ${esc(t)}</label>`).join(''):'';
+  $('#esList').innerHTML=l.length?l.map(r=>`<div class="item" onclick="esAbrir('${r.id}')">
+    ${r.fotos&&r.fotos[0]?`<img src="${r.fotos[0]}">`:`<div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:22px">${ES_ICO[r.tipo]||'📦'}</div>`}
+    <div style="min-width:0"><b>${esc(r.id)} · ${esc(r.tipo||'Material')}</b><small>${esc([r.descricao,r.capacidade,r.local].filter(Boolean).join(' · ')||'sem descrição')}</small></div>
+    <span class="esQtd ${esClasse(r)}">${esQtdFmt(r)}</span></div>`).join(''):'<small style="color:var(--mut)">Nenhum item no estoque.</small>';
+}
+function esTipo(t){esTipoFiltro=t;esFiltra()}
+function esNovo(){
+  es={id:null,tipo:'Compressor',descricao:'',capacidade:'',quantidade:1,unidade:'un',minimo:'',local:'',obs:'',fotos:[],movimentos:[],criadoPorUid:perfil.uid,criadoPor:perfil.nome+' '+perfil.sobrenome,criadoEm:Date.now()};
+  esRender();view('estoqueForm');
+}
+async function esAbrir(id){
+  try{const s=await getDoc(doc(db,'estoque',id));if(!s.exists()){toast('Item não encontrado.');return}
+    es={id,fotos:[],movimentos:[],...s.data()};esRender();view('estoqueForm')}catch(e){esErro(e)}
+}
+async function esAbrirPorTexto(raw){
+  const n=String(raw).replace(/\D/g,'');if(!n)return;
+  await esAbrir('ES-'+String(parseInt(n,10)).padStart(4,'0'));
+}
+const esAutor=()=>es&&es.criadoPorUid===perfil.uid;
+function esSalvar(){clearTimeout(esTimer);esTimer=setTimeout(esSalvarAgora,800)}
+async function esSalvarAgora(){
+  if(!es||esSalvando)return;
+  if(!es.descricao&&!es.capacidade&&!es.local&&!es.fotos.length&&!es.id)return;
+  esSalvando=true;
   try{
-    if(!equipCache.length){try{equipCache=await dbAll()}catch(e){}}
-    $('#dsEquipList').innerHTML=equipCache.map(r=>`<option value="${esc(r.id)}">${esc((r.d&&r.d.modelo)||'')}</option>`).join('');
-    const s=await getDocs(collection(db,'descartes'));
-    dsLista=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.criadoEm||0)-(a.criadoEm||0));
-    dsFiltra();
-  }catch(e){$('#dsList').innerHTML='<small style="color:var(--no)">Não foi possível carregar.</small>';dsErro(e)}
+    if(!es.id){
+      es.id=await esProxId();es.quantidade=Number(es.quantidade)||0;
+      es.movimentos=[{t:new Date().toISOString(),tipo:'entrada',qtd:es.quantidade,quem:es.criadoPor,nota:'Cadastro inicial'}];
+      const {id,...data}=es;data.atualizadoEm=Date.now();
+      await setDoc(doc(db,'estoque',id),data);
+      esRender();
+    }else{
+      const {id,quantidade,movimentos,...data}=es;data.atualizadoEm=Date.now();
+      await setDoc(doc(db,'estoque',id),data,{merge:true});
+    }
+    const t=$('#esSaved');if(t)t.textContent='✔ Salvo';
+  }catch(e){esErro(e)}
+  esSalvando=false;
 }
-function dsFiltra(){
-  const q=(($('#dsBusca')||{}).value||'').trim().toLowerCase();
-  const l=dsLista.filter(r=>!q||[r.id,r.equipId,r.equipamento,r.localDescarte,r.congregacao,r.descricao].join(' ').toLowerCase().includes(q));
-  $('#dsList').innerHTML=l.length?l.map(r=>`<div class="item" onclick="dsAbrir('${r.id}')">
-    ${r.fotos&&r.fotos[0]?`<img src="${r.fotos[0]}">`:'<div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:22px">♻️</div>'}
-    <div><b>${esc(r.id)} · ${esc(r.equipId||r.equipamento||'Equipamento')}</b><small>${pmBR(r.data)} · ${esc((r.localDescarte||'Sem local').slice(0,45))} · ${r.assinatura?'✔ assinado':'⏳ sem assinatura'}</small></div></div>`).join(''):'<small style="color:var(--mut)">Nenhum descarte registrado.</small>';
-}
-function dsNovo(idEq){
-  ds={id:null,equipId:'',equipamento:'',congregacao:'',descricao:'',localDescarte:'',data:pmHoje(),gas:false,fotos:[],responsavel:perfil.nome+' '+perfil.sobrenome,assinatura:'',criadoPorUid:perfil.uid,criadoPor:perfil.nome+' '+perfil.sobrenome,criadoEm:Date.now()};
-  dsRender();view('descForm');
-  if(idEq){document.getElementById('dsEq').value=idEq;dsEquipId(idEq)}
-}
-async function dsAbrir(id){
-  try{const s=await getDoc(doc(db,'descartes',id));if(!s.exists()){toast('Registro não encontrado.');return}
-    ds={id,fotos:[],...s.data()};dsRender();view('descForm')}catch(e){dsErro(e)}
-}
-const dsDono=()=>ds&&ds.criadoPorUid===perfil.uid;
-function dsSalvar(){clearTimeout(dsTimer);dsTimer=setTimeout(dsSalvarAgora,800)}
-async function dsSalvarAgora(){
-  if(!ds||!dsDono()||dsSalvando)return;
-  if(!ds.equipId&&!ds.equipamento&&!ds.descricao&&!ds.localDescarte&&!ds.fotos.length)return;
-  dsSalvando=true;
-  try{
-    if(!ds.id){ds.id=await dsProxId();const t=$('#dsIdChip');if(t)t.textContent=ds.id}
-    const {id,...data}=ds;data.atualizadoEm=Date.now();
-    await setDoc(doc(db,'descartes',id),data);
-    const t=$('#dsSaved');if(t)t.textContent='✔ Salvo';
-  }catch(e){dsErro(e)}
-  dsSalvando=false;
-}
-function dsRender(){
-  const ro=!dsDono(),d=ro?'disabled':'';
-  const fotos=`<div class="fotos">${ds.fotos.map((f,i)=>`<div><img src="${f}">${ro?'':`<i onclick="dsDelFoto(${i})">×</i>`}</div>`).join('')}</div>${ro||ds.fotos.length>=12?'':`<button type="button" class="btn g" style="margin-top:8px;padding:11px" onclick="dsFoto()">📷 Adicionar foto</button>`}`;
-  $('#dsForm').innerHTML=`
-  <div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div id="dsIdChip" style="background:var(--pri2);color:var(--pri);font-weight:800;font-size:22px;padding:8px 16px;border-radius:30px">${esc(ds.id||'Novo')}</div><small style="color:var(--mut)">${ds.id?'Registrado por '+esc(ds.criadoPor||''):'O código é gerado ao salvar'}</small></div>
-    <label>Equipamento da ficha (opcional)</label><input id="dsEq" list="dsEquipList" ${d} placeholder="ex.: EQ-0007" autocapitalize="characters" value="${esc(ds.equipId)}" onchange="dsEquipId(this.value)">
-    <label>Equipamento (tipo / marca / modelo / BTU/h)</label><input ${d} value="${esc(ds.equipamento)}" placeholder="ex.: Split 12.000 BTU/h Elgin" oninput="dsCampo('equipamento',this.value)">
-    <label>Congregação / origem</label><input list="listaCongregacoes" ${d} autocomplete="off" value="${esc(ds.congregacao)}" oninput="dsCampo('congregacao',this.value)">
-    <label>Descrição / motivo do descarte</label><textarea rows="3" ${d} placeholder="Ex.: compressor travado, sem conserto viável" oninput="dsCampo('descricao',this.value)" style="width:100%">${esc(ds.descricao)}</textarea>
-    <label>Local de descarte</label><input ${d} value="${esc(ds.localDescarte)}" placeholder="Empresa, ponto de coleta ou endereço" oninput="dsCampo('localDescarte',this.value)">
-    <label>Data do descarte</label><input type="date" ${d} value="${esc(ds.data)}" oninput="dsCampo('data',this.value)">
-    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px"><input type="checkbox" style="width:auto" ${d} ${ds.gas?'checked':''} onchange="dsCampo('gas',this.checked)"> Fluido refrigerante recuperado antes do descarte</label></div>
+function esRender(){
+  const fotos=`<div class="fotos">${es.fotos.map((f,i)=>`<div><img src="${f}"><i onclick="esDelFoto(${i})">×</i></div>`).join('')}</div>${es.fotos.length>=12?'':`<button type="button" class="btn g" style="margin-top:8px;padding:11px" onclick="esFoto()">📷 Adicionar foto(s)</button>`}`;
+  const mov=(es.movimentos||[]).slice().reverse().slice(0,15).map(m=>`<div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd);font-size:13px"><b style="color:${m.tipo==='saida'?'var(--no)':m.tipo==='entrada'?'var(--ok)':'var(--pri)'};min-width:62px">${m.tipo==='saida'?'− Saída':m.tipo==='entrada'?'+ Entrada':'Ajuste'}</b><span style="flex:1">${esc(String(m.qtd))}${m.nota?' · '+esc(m.nota):''}<br><small style="color:var(--mut)">${esc(m.quem||'')} · ${new Date(m.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></span></div>`).join('');
+  $('#esForm').innerHTML=`
+  <div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div id="esIdChip" style="background:var(--pri2);color:var(--pri);font-weight:800;font-size:22px;padding:8px 16px;border-radius:30px">${esc(es.id||'Novo')}</div><small style="color:var(--mut)">${es.id?'Cadastrado por '+esc(es.criadoPor||''):'O código é gerado ao salvar'}</small></div>
+    <label>Tipo de material</label><select onchange="esCampo('tipo',this.value)">${ES_TIPOS.map(t=>`<option ${t===es.tipo?'selected':''}>${esc(t)}</option>`).join('')}</select>
+    <label>Descrição / marca / modelo</label><input value="${esc(es.descricao)}" placeholder="ex.: Compressor scroll Copeland ZR61" oninput="esCampo('descricao',this.value)">
+    <label>Capacidade / especificação</label><input value="${esc(es.capacidade)}" placeholder="ex.: 60.000 BTU/h trifásico R410A" oninput="esCampo('capacidade',this.value)">
+    <label>Local de armazenamento</label><input value="${esc(es.local)}" placeholder="ex.: Almoxarifado, prateleira 3" oninput="esCampo('local',this.value)">
+    <div class="row" style="gap:8px"><div style="flex:1"><label>Unidade</label><select onchange="esCampo('unidade',this.value)">${ES_UN.map(u=>`<option ${u===es.unidade?'selected':''}>${u}</option>`).join('')}</select></div>
+    <div style="flex:1"><label>Estoque mínimo (alerta)</label><input type="number" inputmode="decimal" value="${esc(es.minimo)}" oninput="esCampo('minimo',this.value)"></div></div>
+    <label>Observações</label><textarea rows="2" style="width:100%" oninput="esCampo('obs',this.value)">${esc(es.obs)}</textarea></div>
+  ${es.id?`<div class="card"><h2>Quantidade em estoque</h2>
+    <div style="text-align:center;font-size:34px;font-weight:800;color:var(--${esClasse(es)==='zero'?'no':esClasse(es)==='low'?'warn':'ok'})">${esQtdFmt(es)}</div>
+    <div class="row" style="gap:8px;margin-top:6px"><button class="btn g" style="margin:0;flex:1;color:var(--ok);border-color:var(--ok)" onclick="esMover('entrada')">＋ Entrada</button><button class="btn g" style="margin:0;flex:1;color:var(--no);border-color:var(--no)" onclick="esMover('saida')">− Saída</button></div>
+    <button class="btn g" style="margin-top:8px;padding:10px" onclick="esMover('ajuste')">Ajustar quantidade para…</button>
+    ${mov?`<label style="margin-top:12px">Últimas movimentações</label>${mov}`:''}</div>`
+  :`<div class="card"><h2>Quantidade inicial</h2><input type="number" inputmode="decimal" value="${esc(es.quantidade)}" oninput="es.quantidade=this.value;esSalvar()"></div>`}
   <div class="card"><h2>Fotos</h2>${fotos}</div>
-  <div class="card"><h2>Assinatura de quem descartou</h2>
-    <label>Nome do responsável</label><input ${d} value="${esc(ds.responsavel)}" oninput="dsCampo('responsavel',this.value)">
-    <div style="border:1.5px dashed var(--bd);border-radius:12px;height:110px;margin-top:8px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden">${ds.assinatura?`<img src="${ds.assinatura}" style="max-height:104px;max-width:100%">`:'<small style="color:#6b7885">sem assinatura</small>'}</div>
-    ${ro?'':`<button type="button" class="btn g" style="margin-top:8px;padding:11px" onclick="dsAssinar()">✍️ ${ds.assinatura?'Refazer assinatura':'Assinar'}</button>`}</div>
-  <small id="dsSaved" style="color:var(--ok)">${ro?'Somente o autor pode editar':''}</small>
-  <button class="btn" onclick="dsPdf()">📄 Gerar termo de descarte (PDF)</button>
-  ${dsDono()&&ds.id?'<button class="btn g" style="color:var(--no);border-color:var(--no)" onclick="dsExcluir()">🗑️ Excluir registro</button>':''}`;
+  <small id="esSaved" style="color:var(--ok)"></small>
+  ${es.id?`<button class="btn" onclick="esEtiqueta()">🏷️ Imprimir etiqueta</button>`:''}
+  ${es.id&&esAutor()?'<button class="btn g" style="color:var(--no);border-color:var(--no)" onclick="esExcluir()">🗑️ Excluir item</button>':''}`;
 }
-function dsCampo(k,v){ds[k]=v;dsSalvar()}
-function dsEquipId(v){
-  const id=String(v||'').trim().toUpperCase();ds.equipId=id;
-  const r=equipCache.find(x=>x.id===id);
-  if(r){const x=r.d||{};ds.equipamento=[x.tipo,x.marca,x.modelo,x.capacidade].filter(Boolean).join(' ')||ds.equipamento;
-    const cg=(/^sem\s+destino$/i.test(x.congDestino||'')?'':x.congDestino)||x.congOrigem||'';if(cg)ds.congregacao=cg}
-  dsRender();dsSalvarAgora();
+function esCampo(k,v){es[k]=v;esSalvar()}
+async function esMover(tipo){
+  const rot={entrada:'Quantidade que ENTROU:',saida:'Quantidade que SAIU:',ajuste:'Nova quantidade total em estoque:'}[tipo];
+  const r=prompt(rot);if(r===null)return;
+  const q=parseFloat(String(r).replace(',','.'));
+  if(!isFinite(q)||q<0||(tipo!=='ajuste'&&q===0)){toast('Digite uma quantidade válida.');return}
+  const nota=tipo==='saida'?(prompt('Para onde foi / motivo (opcional):')||''):'';
+  try{
+    const ref=doc(db,'estoque',es.id);
+    const novo=await runTransaction(db,async tx=>{
+      const s=await tx.get(ref);const d=s.data();const atual=Number(d.quantidade)||0;
+      let nv=tipo==='entrada'?atual+q:tipo==='saida'?atual-q:q;
+      if(nv<0)nv=0;
+      const mv=(d.movimentos||[]).concat([{t:new Date().toISOString(),tipo,qtd:tipo==='ajuste'?nv:q,quem:perfil.nome+' '+perfil.sobrenome,nota}]).slice(-60);
+      tx.update(ref,{quantidade:nv,movimentos:mv,atualizadoEm:Date.now()});
+      return {quantidade:nv,movimentos:mv};
+    });
+    Object.assign(es,novo);esRender();toast('Estoque atualizado ✔');
+  }catch(e){esErro(e)}
 }
-function dsAssinar(){pmocAssinar('assinatura',url=>{ds.assinatura=url;dsRender();dsSalvarAgora()})}
-function dsFoto(){$('#dsFotoSheet').classList.remove('hide')}
-function dsFotoFecha(){$('#dsFotoSheet').classList.add('hide')}
-function dsFotoOrigem(modo){
-  dsFotoFecha();if(!dsDono())return;
+function esFoto(){$('#esFotoSheet').classList.remove('hide')}
+function esFotoFecha(){$('#esFotoSheet').classList.add('hide')}
+function esFotoOrigem(modo){
+  esFotoFecha();
   const i=document.createElement('input');i.type='file';i.accept='image/*';if(modo==='camera')i.setAttribute('capture','environment');else i.multiple=true;
   i.onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;toast('Processando '+fs.length+' foto'+(fs.length>1?'s':'')+'…');
-    let ok=0;for(const f of fs){if(ds.fotos.length>=12){toast('Limite de 12 fotos.');break}try{ds.fotos.push(await pmocCompress(f));ok++}catch(x){}}
-    if(!ok)toast('Falha ao processar a foto.');dsRender();dsSalvarAgora()};
+    let ok=0;for(const f of fs){if(es.fotos.length>=12){toast('Limite de 12 fotos.');break}try{es.fotos.push(await pmocCompress(f));ok++}catch(x){}}
+    if(!ok)toast('Falha ao processar a foto.');esRender();esSalvarAgora()};
   i.click();
 }
-function dsDelFoto(i){if(!dsDono())return;if(confirm('Remover esta foto?')){ds.fotos.splice(i,1);dsRender();dsSalvar()}}
-async function dsExcluir(){
-  if(!dsDono()||!ds.id)return;if(!confirm('Excluir '+ds.id+'? Não dá para desfazer.'))return;
-  try{await deleteDoc(doc(db,'descartes',ds.id));toast('Registro excluído.');abrirDescartes()}catch(e){dsErro(e)}
+function esDelFoto(i){if(confirm('Remover esta foto?')){es.fotos.splice(i,1);esRender();esSalvar()}}
+async function esExcluir(){
+  if(!esAutor()||!es.id)return;if(!confirm('Excluir '+es.id+'? Não dá para desfazer.'))return;
+  try{await deleteDoc(doc(db,'estoque',es.id));toast('Item excluído.');abrirEstoque()}catch(e){esErro(e)}
 }
-function dsPdf(){
-  const td='border:1px solid #999;padding:4px 7px;';
-  $('#print').innerHTML=`<div class="pmPrint" style="font-family:Arial,sans-serif;color:#000;font-size:12px">
-   <div style="display:flex;align-items:center;gap:10px;border-bottom:2px solid #0b5cab;padding-bottom:6px">
-     <img src="icon-192.png" style="width:44px;height:44px;border-radius:8px">
-     <div style="flex:1"><div style="font-size:16px;font-weight:700;color:#0b5cab">TERMO DE DESCARTE DE EQUIPAMENTO</div><div style="font-size:10px;color:#555">Assembleia de Deus — Templo Central · Manutenção</div></div>
-     <div style="text-align:right"><b>${esc(ds.id||'Rascunho')}</b><br>${pmBR(ds.data)}</div></div>
-   <table style="width:100%;border-collapse:collapse;margin-top:10px">
-   <tr><td style="${td}background:#e7f0fa;width:26%"><b>Ficha do equipamento</b></td><td style="${td}">${esc(ds.equipId)||'—'}</td></tr>
-   <tr><td style="${td}background:#e7f0fa"><b>Equipamento</b></td><td style="${td}">${esc(ds.equipamento)||'—'}</td></tr>
-   <tr><td style="${td}background:#e7f0fa"><b>Congregação / origem</b></td><td style="${td}">${esc(ds.congregacao)||'—'}</td></tr>
-   <tr><td style="${td}background:#e7f0fa"><b>Local de descarte</b></td><td style="${td}">${esc(ds.localDescarte)||'—'}</td></tr>
-   <tr><td style="${td}background:#e7f0fa"><b>Fluido refrigerante</b></td><td style="${td}">${ds.gas?'Recuperado antes do descarte':'Não informado'}</td></tr></table>
-   <div style="margin-top:12px"><b style="color:#0b5cab">Descrição / motivo</b><div style="border:1px solid #999;min-height:60px;padding:6px;margin-top:3px;white-space:pre-wrap">${esc(ds.descricao)}</div></div>
-   ${ds.fotos.length?`<div style="margin-top:12px;break-inside:avoid"><b style="color:#0b5cab">Fotos</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${ds.fotos.map(f=>`<img src="${f}" style="width:31%;max-height:150px;object-fit:cover;border:1px solid #bbb">`).join('')}</div></div>`:''}
-   <div style="margin-top:34px;width:55%;text-align:center;break-inside:avoid"><div style="height:70px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #000">${ds.assinatura?`<img src="${ds.assinatura}" style="max-height:66px">`:''}</div><div style="font-size:11px;margin-top:3px">${esc(ds.responsavel)}<br>Responsável pelo descarte</div></div></div>`;
-  const old=document.title;document.title='Descarte_'+(ds.id||'rascunho');
-  setTimeout(()=>{window.print();document.title=old},300);
+function esEtiqueta(){abrirEtiqueta(es.id,{modelo:es.descricao,capacidade:es.capacidade,congDestino:es.local})}
+
+/* ---------- busca (lupa) ---------- */
+const buscaNorm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function buscaNums(t){
+  t=buscaNorm(t);let p;
+  do{p=t;t=t.replace(/(\d)[.,](\d{3})(?!\d)/g,'$1$2')}while(t!==p);
+  return t.replace(/(\d+)\s?k\b/g,(m,n)=>n+'000');
 }
-Object.assign(window,{abrirDescartes,dsFiltra,dsNovo,dsAbrir,dsCampo,dsEquipId,dsAssinar,dsFoto,dsFotoFecha,dsFotoOrigem,dsDelFoto,dsExcluir,dsPdf});
+function buscaCasa(q,hay){
+  const h=buscaNums(hay),toks=buscaNums(q).split(/\s+/).filter(Boolean);
+  return toks.length>0&&toks.every(t=>h.includes(t));
+}
+let bsEstoque=[];
+async function abrirBuscaOS(){
+  view('busca');$('#bsRes').innerHTML='<small style="color:var(--mut)">Carregando…</small>';
+  setTimeout(()=>{const i=$('#bsInput');if(i)i.focus()},120);
+  try{
+    if(!equipCache.length)equipCache=await dbAll();
+    bsEstoque=await esCarregar();
+  }catch(e){}
+  buscaOSRodar();
+}
+function buscaOSRodar(){
+  const q=($('#bsInput').value||'').trim();
+  if(!q){$('#bsRes').innerHTML=`<div class="card"><small style="color:var(--mut)">Digite o que procura. Exemplos:<br>• <b>compressor 60.000</b><br>• <b>placa split 12000</b><br>• <b>capacitor</b></small></div>`;return}
+  const est=bsEstoque.filter(e=>buscaCasa(q,[e.id,e.tipo,e.descricao,e.capacidade,e.local,e.obs].join(' ')));
+  const eq=equipCache.filter(r=>{const d=r.d||{};return buscaCasa(q,[r.id,d.tipoCadastro,d.tipo,d.modelo,d.capacidade,d.comp_modelo,d.gas,d.fase,d.numSerie,d.congOrigem,d.congDestino,d.local,situ(r)].join(' '))});
+  const disp=r=>r.d&&r.d.tipoCadastro==='Peça avulsa'&&!r.usadoEm&&r.d.danificado!=='Sim';
+  const pecas=eq.filter(disp),outros=eq.filter(r=>!disp(r));
+  const total=est.reduce((a,e)=>a+(Number(e.quantidade)||0),0);
+  const itE=e=>`<div class="item" onclick="esAbrir('${e.id}')">${e.fotos&&e.fotos[0]?`<img src="${e.fotos[0]}">`:`<div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:22px">${ES_ICO[e.tipo]||'📦'}</div>`}<div style="min-width:0"><b>${esc(e.id)} · ${esc(e.tipo||'Material')}</b><small>${esc([e.descricao,e.capacidade,e.local].filter(Boolean).join(' · '))}</small></div><span class="esQtd ${esClasse(e)}">${(Number(e.quantidade)||0)>0?esQtdFmt(e):'sem estoque'}</span></div>`;
+  let h=`<div class="card" style="background:var(--pri2)"><b>${est.length||pecas.length?'Disponível agora':'Nada encontrado'}</b><br><small style="color:var(--mut)">${total} unidade(s) no estoque · ${pecas.length} peça(s) avulsa(s) cadastrada(s) livres</small></div>`;
+  if(est.length)h+=`<div class="bsGrp">📦 EM ESTOQUE (${est.length})</div><div class="card">${est.map(itE).join('')}</div>`;
+  if(pecas.length)h+=`<div class="bsGrp">🔧 PEÇAS AVULSAS DISPONÍVEIS (${pecas.length})</div><div class="card">${pecas.map(r=>itemEquipHTML(r).replace('</small>','</small>').replace('</b>','</b>')).join('')}</div>`;
+  if(outros.length)h+=`<div class="bsGrp">📋 EQUIPAMENTOS E FICHAS (${outros.length})</div><div class="card">${outros.slice(0,40).map(itemEquipHTML).join('')}</div>`;
+  if(!est.length&&!eq.length)h+=`<div class="card"><small style="color:var(--mut)">Nenhum resultado para “${esc(q)}”. Tente menos palavras ou só o tipo (ex.: compressor).</small></div>`;
+  $('#bsRes').innerHTML=h;
+}
+Object.assign(window,{abrirEstoque,esFiltra,esTipo,esNovo,esAbrir,esCampo,esMover,esFoto,esFotoFecha,esFotoOrigem,esDelFoto,esExcluir,esEtiqueta,abrirBuscaOS,buscaOSRodar,esAbrirPorTexto});
 
 /* ========================================================
    ETIQUETA + IMPRESSORA BLUETOOTH (TSPL, 203 dpi = 8 pontos/mm)
 ======================================================== */
 const ETQ_TAM=[[40,20],[40,30],[50,30],[50,40],[58,40]];
 const ETQ_UUIDS=['000018f0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','0000fff0-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb','0000ae00-0000-1000-8000-00805f9b34fb','0000af30-0000-1000-8000-00805f9b34fb','0000ffb0-0000-1000-8000-00805f9b34fb','0000ffc0-0000-1000-8000-00805f9b34fb','0000ffd0-0000-1000-8000-00805f9b34fb','0000fe00-0000-1000-8000-00805f9b34fb','49535343-fe7d-4ae5-8fa9-9fafd205e455','e7810a71-73ae-499d-8c15-faa9aef0c3f2','bef8d6c9-9c21-4c9e-b632-bd58c1009f9f','6e400001-b5a3-f393-b0a9-e50e24dcca9e','00001800-0000-1000-8000-00805f9b34fb'];
-let etq={id:'',dev:null,chr:null};
+let etq={id:'',dev:null,chr:null,serie:null,si:0,imgUrl:'',img:null};
 function etqCfg(){
   let c={};try{c=JSON.parse(localStorage.getItem('etqCfg')||'{}')}catch(e){}
-  return Object.assign({w:40,h:30,gap:2,inv:false,dens:8,fs:100,show:{id:true,cong:true,modelo:true,data:false},qr:true,orient:'h'},c);
+  c=Object.assign({w:40,h:30,gap:2,inv:false,dens:8,fs:100,show:{id:true,cong:true,modelo:true,data:false},qr:true,orient:'h',imgModo:'limiar',limiar:150},c);
+  if(!c.vis)c.vis=c.qr===false?'none':'qr';
+  return c;
 }
 function etqSalvarCfg(){
+  const vis=$('#etqVis').value||'qr';
   const c={w:+$('#etqW').value||40,h:+$('#etqH').value||30,gap:+$('#etqGap').value||0,inv:$('#etqInv').checked,dens:+$('#etqDens').value||8,fs:+$('#etqFs').value||100,
-    show:{id:$('#etqShId').checked,cong:$('#etqShCong').checked,modelo:$('#etqShMod').checked,data:$('#etqShData').checked},qr:$('#etqShQr').checked,orient:$('#etqOrient').value||'h'};
+    show:{id:$('#etqShId').checked,cong:$('#etqShCong').checked,modelo:$('#etqShMod').checked,data:$('#etqShData').checked},
+    vis,qr:vis==='qr',orient:$('#etqOrient').value||'h',imgModo:$('#etqImgModo').value||'limiar',limiar:+$('#etqLimiar').value||150};
   try{localStorage.setItem('etqCfg',JSON.stringify(c))}catch(e){}
   return c;
 }
+/* dados da etiqueta a partir de um ID (EQ-, LC- ou ES-) */
+async function etqDadosPorId(id){
+  try{
+    if(/^LC-/.test(id)){const s=await getDoc(doc(db,'localizadores',id));if(!s.exists())return null;const r=s.data();return {congDestino:lcCurto(r.endereco),modelo:r.tipo,capacidade:lcBtuFmt(r.btu)}}
+    if(/^ES-/.test(id)){const s=await getDoc(doc(db,'estoque',id));if(!s.exists())return null;const r=s.data();return {modelo:r.descricao,capacidade:r.capacidade,congDestino:r.local}}
+    const r=await dbGet(id);return r?(r.d||{}):null;
+  }catch(e){return null}
+}
+const etqCong=d=>{const ok=v=>v&&!/^sem\s+destino$/i.test(String(v).trim());return ok(d.congDestino)?d.congDestino:(d.congOrigem||'')};
+const etqMod=d=>[d.modelo,d.capacidade].filter(Boolean).join(' · ');
 function abrirEtiqueta(id,d){
   prepararEtiqueta(id,d);
   $('#etqStatus').textContent=etq.chr&&etq.dev&&etq.dev.gatt.connected?('✅ Conectada: '+(etq.dev.name||'impressora')):'';
@@ -2759,17 +2730,29 @@ function abrirEtiqueta(id,d){
 function prepararEtiqueta(id,d){
   d=d||{};
   const c=etqCfg();
-  etq.id=id;
+  etq.id=id;etq.serie=null;etq.si=0;
   $('#etqTam').innerHTML=ETQ_TAM.map(t=>`<option value="${t[0]}x${t[1]}" ${t[0]===c.w&&t[1]===c.h?'selected':''}>${t[0]} × ${t[1]} mm</option>`).join('')+`<option value="custom" ${ETQ_TAM.some(t=>t[0]===c.w&&t[1]===c.h)?'':'selected'}>Outro tamanho…</option>`;
   $('#etqW').value=c.w;$('#etqH').value=c.h;$('#etqGap').value=c.gap;$('#etqInv').checked=c.inv;$('#etqDens').value=c.dens;$('#etqFs').value=c.fs;
   $('#etqShId').checked=c.show.id;$('#etqShCong').checked=c.show.cong;$('#etqShMod').checked=c.show.modelo;$('#etqShData').checked=c.show.data;
-  $('#etqShQr').checked=c.qr!==false;$('#etqOrient').value=c.orient||'h';
+  $('#etqVis').value=c.vis;$('#etqOrient').value=c.orient||'h';$('#etqImgModo').value=c.imgModo;$('#etqLimiar').value=c.limiar;
   ['#etqTX1','#etqTX2','#etqTX3'].forEach((q,i)=>{$(q).value=(d.extras&&d.extras[i])||''});
   $('#etqTId').value=id;
-  {const ok=v=>v&&!/^sem\s+destino$/i.test(String(v).trim());$('#etqTCong').value=ok(d.congDestino)?d.congDestino:(d.congOrigem||'');}
-  $('#etqTMod').value=[d.modelo,d.capacidade].filter(Boolean).join(' · ');
+  $('#etqTCong').value=etqCong(d);
+  $('#etqTMod').value=etqMod(d);
   $('#etqTData').value=new Date().toLocaleDateString('pt-BR');
   $('#etqCustom').classList.toggle('hide',$('#etqTam').value!=='custom');
+  etqPainelSerie();
+  etqCarregaImg();
+}
+function etqPainelSerie(){
+  const sr=!!etq.serie;
+  $('#etqSerieBox').classList.toggle('hide',!sr);
+  ['etqTId','etqTCong','etqTMod'].forEach(i=>{$('#'+i).disabled=sr;$('#'+i).style.opacity=sr?.5:1});
+  $('#etqCopiasLbl').textContent=sr?'cópias de cada':'cópias';
+  if(sr)$('#etqSerieTxt').textContent='Etiqueta '+(etq.si+1)+' de '+etq.serie.length+' — '+etq.serie[etq.si].id;
+  const im=($('#etqVis').value||'').startsWith('img');
+  $('#etqImgBox').classList.toggle('hide',!im);
+  $('#etqLimBox').classList.toggle('hide',!im||$('#etqImgModo').value!=='limiar');
 }
 function fecharEtiqueta(){$('#etqModal').classList.add('hide')}
 function etqTamMudou(){
@@ -2796,93 +2779,209 @@ function etqQuebra(ctx,txt,maxW,maxLin){
   if(lin.length>maxLin){lin.length=maxLin;let u=lin[maxLin-1];while(u.length>1&&ctx.measureText(u+'…').width>maxW)u=u.slice(0,-1);lin[maxLin-1]=u+'…'}
   return lin;
 }
-let etqSeq=0;
-function etqDesenhar(){
-  const c=etqSalvarCfg(),cv=$('#etqCanvas');
-  $('#etqFsTxt').textContent='('+c.fs+'%)';
-  const W=Math.round(c.w*8),H=Math.round(c.h*8);
-  cv.width=W;cv.height=H;
-  const ctx=cv.getContext('2d');
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
-  const pad=Math.round(W*0.04);
-  const comQr=c.qr!==false;
-  const qs=comQr?Math.min(H-2*pad,Math.round(W*0.42)):0;
-  const seq=++etqSeq;
-  const vert=c.orient==='v'||c.orient==='vd';
-  const areaW=comQr?W-qs-3*pad:W-2*pad;      // largura da área de texto na etiqueta
-  const areaH=H-2*pad;
-  const lineLen=vert?areaH:areaW;              // comprimento de cada linha de texto
-  const stackLen=vert?areaW:areaH;             // espaço para empilhar as linhas
-  const base=stackLen+2*pad;
-  const linhas=[];
-  const uma=t=>String(t||'').split(/\r?\n/)[0];
-  if(c.show.id)linhas.push({t:uma($('#etqTId').value||etq.id),peso:'bold',px:base*0.38,max:1});
-  if(c.show.cong&&$('#etqTCong').value.trim())linhas.push({t:$('#etqTCong').value,peso:'bold',px:base*0.22,max:3});
-  if(c.show.modelo&&$('#etqTMod').value.trim())linhas.push({t:$('#etqTMod').value,peso:'bold',px:base*0.20,max:3});
-  if(c.show.data&&$('#etqTData').value)linhas.push({t:uma($('#etqTData').value),peso:'bold',px:base*0.18,max:1});
-  ['#etqTX1','#etqTX2','#etqTX3'].forEach(q=>{const v=$(q).value;if(v&&v.trim())linhas.push({t:v,peso:'normal',px:base*0.17,max:4})});
-  // texto desenhado numa tela própria (comprimento x empilhamento) e depois girado, se vertical
-  const tc=document.createElement('canvas');tc.width=Math.max(1,lineLen);tc.height=Math.max(1,stackLen);
-  const tx=tc.getContext('2d');tx.textBaseline='top';tx.fillStyle='#000';
-  const gapL=Math.round(base*0.03);
-  const medir=sc=>linhas.map(l=>{
-    if(l.max===1){
-      const f=etqAjusta(tx,l.t,l.px*sc,lineLen,l.peso);
-      tx.font=`${l.peso} ${f}px Arial,Helvetica,sans-serif`;
-      return {ls:[l.t],f,peso:l.peso};
+/* ---------- imagem da etiqueta: ajusta ao formato e converte para preto e branco ---------- */
+function etqCarregaImg(){
+  try{etq.imgUrl=etq.imgUrl||localStorage.getItem('etqImgUrl')||''}catch(e){}
+  if(!etq.imgUrl){etq.img=null;$('#etqImgNome').textContent='Nenhuma imagem escolhida';return}
+  const im=new Image();im.onload=()=>{etq.img=im;$('#etqImgNome').textContent='Imagem pronta ('+im.width+'×'+im.height+')';etqDesenhar()};im.src=etq.imgUrl;
+}
+function etqEscolheImg(){
+  const i=document.createElement('input');i.type='file';i.accept='image/*';
+  i.onchange=e=>{const f=e.target.files[0];if(!f)return;
+    const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
+      const m=700,s=Math.min(1,m/Math.max(im.width,im.height));
+      const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+      etq.imgUrl=c.toDataURL('image/png');try{localStorage.setItem('etqImgUrl',etq.imgUrl)}catch(e){}
+      etq.img=null;etqCarregaImg();
+    };im.onerror=()=>toast('Não foi possível ler a imagem.');im.src=rd.result};rd.readAsDataURL(f)};
+  i.click();
+}
+function etqRemoveImg(){etq.imgUrl='';etq.img=null;try{localStorage.removeItem('etqImgUrl')}catch(e){}$('#etqImgNome').textContent='Nenhuma imagem escolhida';etqDesenhar()}
+/* desenha a imagem dentro do retângulo (x,y,w,h), sem distorcer, em preto e branco para a térmica */
+function etqDesenhaImg(ctx,img,x,y,w,h,modo,limiar){
+  const tc=document.createElement('canvas');tc.width=Math.max(1,Math.round(w));tc.height=Math.max(1,Math.round(h));
+  const tx=tc.getContext('2d');tx.fillStyle='#fff';tx.fillRect(0,0,tc.width,tc.height);
+  const s=Math.min(tc.width/img.width,tc.height/img.height),dw=img.width*s,dh=img.height*s;
+  tx.imageSmoothingQuality='high';tx.drawImage(img,(tc.width-dw)/2,(tc.height-dh)/2,dw,dh);
+  const id=tx.getImageData(0,0,tc.width,tc.height),d=id.data,W=tc.width,H=tc.height;
+  const g=new Float32Array(W*H);let mn=255,mx=0;
+  for(let i=0;i<W*H;i++){const v=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];g[i]=v;if(v<mn)mn=v;if(v>mx)mx=v}
+  if(modo==='dither'){
+    const k=mx>mn?255/(mx-mn):1;for(let i=0;i<W*H;i++)g[i]=Math.max(0,Math.min(255,(g[i]-mn)*k));
+    for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++){
+      const i=yy*W+xx,o=g[i],n=o<128?0:255,e=o-n;g[i]=n;
+      if(xx+1<W)g[i+1]+=e*7/16;
+      if(yy+1<H){if(xx>0)g[i+W-1]+=e*3/16;g[i+W]+=e*5/16;if(xx+1<W)g[i+W+1]+=e*1/16}
     }
-    let f=Math.round(l.px*sc),ls;
-    for(;;){
-      tx.font=`${l.peso} ${f}px Arial,Helvetica,sans-serif`;
-      ls=etqQuebra(tx,l.t,lineLen,99);
-      if(ls.length<=l.max||f<=9)break;
-      f-=1;
-    }
-    if(ls.length>l.max)ls=etqQuebra(tx,l.t,lineLen,l.max);
-    return {ls,f,peso:l.peso};
-  });
-  const alt=bl=>bl.reduce((a,b)=>a+b.ls.length*b.f*1.12,0)+gapL*Math.max(0,bl.length-1);
-  let sc=(c.fs||100)/100,blocos=medir(sc);
-  while(alt(blocos)>stackLen&&sc>0.25){sc*=0.94;blocos=medir(sc)}
-  let y=Math.max(0,Math.round((stackLen-alt(blocos))/2));
-  for(const b of blocos){
-    tx.font=`${b.peso} ${b.f}px Arial,Helvetica,sans-serif`;
-    for(const ln of b.ls){tx.fillText(ln,0,y);y+=b.f*1.12}
-    y+=gapL;
-  }
-  const ox=pad,oy=pad;
-  if(!vert)ctx.drawImage(tc,ox,oy);
-  else{
-    ctx.save();ctx.translate(ox,oy);
-    if(c.orient==='v'){ctx.translate(0,areaH);ctx.rotate(-Math.PI/2)}      // lê de baixo para cima
-    else{ctx.translate(areaW,0);ctx.rotate(Math.PI/2)}                       // lê de cima para baixo
-    ctx.drawImage(tc,0,0);ctx.restore();
-  }
-  if(comQr&&typeof QRCode!=='undefined'){
-    QRCode.toDataURL(etq.id,{width:qs,margin:0,errorCorrectionLevel:'M'},(err,url)=>{
-      if(err||seq!==etqSeq)return;
-      const im=new Image();
-      im.onload=()=>{if(seq!==etqSeq)return;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,W-qs-pad,Math.round((H-qs)/2),qs,qs);etqBinariza(cv,ctx)};
-      im.src=url;
-    });
-  }else etqBinariza(cv,ctx);
-  const prev=$('#etqPrev');
-  prev.style.width=Math.min(300,W*1.0)+'px';
-  prev.style.aspectRatio=c.w+'/'+c.h;
+  }else{for(let i=0;i<W*H;i++)g[i]=g[i]<limiar?0:255}
+  for(let i=0;i<W*H;i++){const v=g[i]<128?0:255;d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255}
+  tx.putImageData(id,0,0);ctx.drawImage(tc,Math.round(x),Math.round(y));
 }
 function etqBinariza(cv,ctx){
   const im=ctx.getImageData(0,0,cv.width,cv.height),d=im.data;
   for(let i=0;i<d.length;i+=4){const g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];const v=g<150?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
   ctx.putImageData(im,0,0);
+}
+/* dados de uma etiqueta lidos dos campos da tela (modo individual) */
+function etqDadosTela(){
+  return {id:etq.id,tId:$('#etqTId').value,cong:$('#etqTCong').value,mod:$('#etqTMod').value,data:$('#etqTData').value,
+    extras:['#etqTX1','#etqTX2','#etqTX3'].map(q=>$(q).value)};
+}
+/* desenha UMA etiqueta no canvas cv e devolve uma Promise quando terminar (QR é assíncrono) */
+function etqRender(cv,c,dd){
+  return new Promise(resolve=>{
+    const W=Math.round(c.w*8),H=Math.round(c.h*8);
+    cv.width=W;cv.height=H;
+    const ctx=cv.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+    const pad=Math.round(W*0.04);
+    const vis=c.vis||'qr';
+    const temId=!!(dd.id||dd.tId);
+    // etiqueta inteira = só a imagem
+    if(vis==='imgfull'){
+      if(etq.img)etqDesenhaImg(ctx,etq.img,pad/2,pad/2,W-pad,H-pad,c.imgModo,c.limiar);
+      etqBinariza(cv,ctx);return resolve();
+    }
+    const lado=(vis==='qr'&&dd.id&&typeof QRCode!=='undefined')||(vis==='img'&&etq.img);
+    const qs=lado?Math.min(H-2*pad,Math.round(W*0.42)):0;
+    const vert=c.orient==='v'||c.orient==='vd';
+    const areaW=lado?W-qs-3*pad:W-2*pad;
+    const areaH=H-2*pad;
+    const lineLen=vert?areaH:areaW;
+    const stackLen=vert?areaW:areaH;
+    const base=stackLen+2*pad;
+    const linhas=[];
+    const uma=t=>String(t||'').split(/\r?\n/)[0];
+    if(c.show.id&&(dd.tId||dd.id))linhas.push({t:uma(dd.tId||dd.id),peso:'bold',px:base*0.38,max:1});
+    if(c.show.cong&&String(dd.cong||'').trim())linhas.push({t:dd.cong,peso:'bold',px:base*0.22,max:3});
+    if(c.show.modelo&&String(dd.mod||'').trim())linhas.push({t:dd.mod,peso:'bold',px:base*0.20,max:3});
+    if(c.show.data&&dd.data)linhas.push({t:uma(dd.data),peso:'bold',px:base*0.18,max:1});
+    (dd.extras||[]).forEach(v=>{if(v&&String(v).trim())linhas.push({t:v,peso:'normal',px:base*0.17,max:4})});
+    const tc=document.createElement('canvas');tc.width=Math.max(1,lineLen);tc.height=Math.max(1,stackLen);
+    const tx=tc.getContext('2d');tx.textBaseline='top';tx.fillStyle='#000';
+    const gapL=Math.round(base*0.03);
+    const medir=sc=>linhas.map(l=>{
+      if(l.max===1){
+        const f=etqAjusta(tx,l.t,l.px*sc,lineLen,l.peso);
+        tx.font=`${l.peso} ${f}px Arial,Helvetica,sans-serif`;
+        return {ls:[l.t],f,peso:l.peso};
+      }
+      let f=Math.round(l.px*sc),ls;
+      for(;;){
+        tx.font=`${l.peso} ${f}px Arial,Helvetica,sans-serif`;
+        ls=etqQuebra(tx,l.t,lineLen,99);
+        if(ls.length<=l.max||f<=9)break;
+        f-=1;
+      }
+      if(ls.length>l.max)ls=etqQuebra(tx,l.t,lineLen,l.max);
+      return {ls,f,peso:l.peso};
+    });
+    const alt=bl=>bl.reduce((a,b)=>a+b.ls.length*b.f*1.12,0)+gapL*Math.max(0,bl.length-1);
+    let sc=(c.fs||100)/100,blocos=medir(sc);
+    while(alt(blocos)>stackLen&&sc>0.25){sc*=0.94;blocos=medir(sc)}
+    let y=Math.max(0,Math.round((stackLen-alt(blocos))/2));
+    for(const b of blocos){
+      tx.font=`${b.peso} ${b.f}px Arial,Helvetica,sans-serif`;
+      for(const ln of b.ls){tx.fillText(ln,0,y);y+=b.f*1.12}
+      y+=gapL;
+    }
+    const ox=pad,oy=pad;
+    if(!vert)ctx.drawImage(tc,ox,oy);
+    else{
+      ctx.save();ctx.translate(ox,oy);
+      if(c.orient==='v'){ctx.translate(0,areaH);ctx.rotate(-Math.PI/2)}
+      else{ctx.translate(areaW,0);ctx.rotate(Math.PI/2)}
+      ctx.drawImage(tc,0,0);ctx.restore();
+    }
+    if(vis==='img'&&etq.img){
+      etqDesenhaImg(ctx,etq.img,W-qs-pad,Math.round((H-qs)/2),qs,qs,c.imgModo,c.limiar);
+      etqBinariza(cv,ctx);resolve();
+    }else if(vis==='qr'&&dd.id&&typeof QRCode!=='undefined'){
+      QRCode.toDataURL(dd.id,{width:qs,margin:0,errorCorrectionLevel:'M'},(err,url)=>{
+        if(err){etqBinariza(cv,ctx);return resolve()}
+        const im=new Image();
+        im.onload=()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(im,W-qs-pad,Math.round((H-qs)/2),qs,qs);etqBinariza(cv,ctx);resolve()};
+        im.src=url;
+      });
+    }else{etqBinariza(cv,ctx);resolve()}
+  });
+}
+let etqSeq=0;
+async function etqDesenhar(){
+  const c=etqSalvarCfg(),cv=$('#etqCanvas');
+  $('#etqFsTxt').textContent='('+c.fs+'%)';
+  $('#etqLimTxt').textContent='('+c.limiar+')';
+  etqPainelSerie();
+  const seq=++etqSeq;
+  const dd=etq.serie?etqDadosSerie(etq.serie[etq.si]):etqDadosTela();
+  const prev=$('#etqPrev');
+  prev.style.width=Math.min(300,Math.round(c.w*8))+'px';
+  prev.style.aspectRatio=c.w+'/'+c.h;
+  await etqRender(cv,c,dd);
+  if(seq!==etqSeq)return;
   if(etq.cb){const f=etq.cb;etq.cb=null;f()}
 }
-function etqBytesTSPL(cfg,copias){
-  const cv=$('#etqCanvas'),W=cv.width,H=cv.height,wb=Math.ceil(W/8);
+/* ---------- série ---------- */
+function etqDadosSerie(r){
+  return {id:r.id,tId:r.id,cong:r.cong,mod:r.mod,data:$('#etqTData').value,extras:['#etqTX1','#etqTX2','#etqTX3'].map(q=>$(q).value)};
+}
+function etqSerieNav(dir){
+  if(!etq.serie)return;
+  etq.si=(etq.si+dir+etq.serie.length)%etq.serie.length;etqDesenhar();
+}
+async function serieAbrir(){
+  const tipo=$('#seTipo').value;
+  let ids=[];
+  const lista=$('#seLista').value.trim();
+  if(lista){
+    ids=lista.split(/[\s,;]+/).filter(Boolean).map(t=>{const n=t.replace(/\D/g,'');const p=(t.match(/^[A-Za-z]{2}/)||[tipo.replace('-','')])[0].toUpperCase();return n?p+'-'+String(parseInt(n,10)).padStart(4,'0'):t.toUpperCase()});
+  }else{
+    const de=parseInt($('#seDe').value,10),ate=parseInt($('#seAte').value,10);
+    if(!de||!ate||ate<de){toast('Informe o número inicial e o final (ou uma lista de IDs).');return}
+    if(ate-de>199){toast('No máximo 200 etiquetas por série.');return}
+    for(let n=de;n<=ate;n++)ids.push(tipo+String(n).padStart(4,'0'));
+  }
+  ids=[...new Set(ids)];
+  if(!ids.length){toast('Nenhum ID informado.');return}
+  if(ids.length>200){toast('No máximo 200 etiquetas por série.');return}
+  const buscar=$('#seBuscar').checked;
+  toast('Montando '+ids.length+' etiqueta'+(ids.length>1?'s':'')+'…');
+  const serie=[];
+  if(buscar&&ids.some(i=>/^EQ-/.test(i))&&!equipCache.length){try{equipCache=await dbAll()}catch(e){}}
+  let lcs=null;
+  for(const id of ids){
+    let d={};
+    if(buscar){
+      if(/^EQ-/.test(id)){const r=equipCache.find(x=>x.id===id);d=(r&&r.d)||{}}
+      else if(/^LC-/.test(id)){if(!lcs){try{lcs=(await getDocs(collection(db,'localizadores'))).docs.reduce((a,x)=>(a[x.id]=x.data(),a),{})}catch(e){lcs={}}}
+        const r=lcs[id];d=r?{congDestino:lcCurto(r.endereco),modelo:r.tipo,capacidade:lcBtuFmt(r.btu)}:{}}
+      else if(/^ES-/.test(id)){const x=await etqDadosPorId(id);d=x||{}}
+    }
+    serie.push({id,cong:etqCong(d),mod:etqMod(d)});
+  }
+  prepararEtiqueta(ids[0],{});
+  etq.serie=serie;etq.si=0;
+  $('#etqStatus').textContent=etq.chr&&etq.dev&&etq.dev.gatt.connected?('✅ Conectada: '+(etq.dev.name||'impressora')):'';
+  $('#etqModal').classList.remove('hide');
+  etqDesenhar();
+}
+function etqLivre(){
+  const c=etqCfg();
+  prepararEtiqueta('',{});
+  if(c.vis==='qr'){$('#etqVis').value='none'}
+  $('#etqShId').checked=true;
+  $('#etqTId').value='';$('#etqTId').placeholder='Título da etiqueta';
+  $('#etqModal').classList.remove('hide');
+  etqDesenhar();
+}
+function etqBytesTSPL(cfg,copias,cv){
+  cv=cv||$('#etqCanvas');const W=cv.width,H=cv.height,wb=Math.ceil(W/8);
   const px=cv.getContext('2d').getImageData(0,0,W,H).data;
   const bmp=new Uint8Array(wb*H);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const preto=px[(y*W+x)*4]<128;
-    const bit=cfg.inv?(preto?1:0):(preto?0:1);   // padrão TSPL: 0 = ponto preto
+    const bit=cfg.inv?(preto?1:0):(preto?0:1);
     if(bit)bmp[y*wb+(x>>3)]|=(0x80>>(x&7));
   }
   const enc=new TextEncoder();
@@ -2938,43 +3037,66 @@ async function etqImprimir(){
   const st=$('#etqStatus');
   const chr=await etqConectar();if(!chr)return;
   try{
-    st.textContent='Enviando…';
-    await etqEnviar(chr,etqBytesTSPL(cfg,cp));
-    st.innerHTML='<span style="color:var(--ok)">✔ Enviado para a impressora.</span>';
+    if(etq.serie){
+      const cv=document.createElement('canvas');
+      for(let i=0;i<etq.serie.length;i++){
+        st.textContent='Enviando '+(i+1)+' de '+etq.serie.length+'…';
+        await etqRender(cv,cfg,etqDadosSerie(etq.serie[i]));
+        await etqEnviar(chr,etqBytesTSPL(cfg,cp,cv));
+        await new Promise(r=>setTimeout(r,600));
+      }
+      st.innerHTML='<span style="color:var(--ok)">✔ Série enviada: '+etq.serie.length+' etiqueta'+(etq.serie.length>1?'s':'')+'.</span>';
+    }else{
+      st.textContent='Enviando…';
+      await etqEnviar(chr,etqBytesTSPL(cfg,cp));
+      st.innerHTML='<span style="color:var(--ok)">✔ Enviado para a impressora.</span>';
+    }
   }catch(e){st.innerHTML='<span style="color:var(--no)">Falha ao enviar: '+esc(e&&e.message||'')+'</span>'}
 }
-async function etqSalvarPng(){
-  const url=$('#etqCanvas').toDataURL('image/png');
-  try{
-    const blob=await (await fetch(url)).blob();
-    const f=new File([blob],'etiqueta_'+etq.id+'.png',{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Etiqueta '+etq.id});return}
-  }catch(e){if(e&&e.name==='AbortError')return}
-  const a=document.createElement('a');a.href=url;a.download='etiqueta_'+etq.id+'.png';document.body.appendChild(a);a.click();a.remove();
+async function etqTodasUrls(cfg){
+  const urls=[];
+  if(etq.serie){
+    const cv=document.createElement('canvas');
+    for(const r of etq.serie){await etqRender(cv,cfg,etqDadosSerie(r));urls.push({nome:r.id,url:cv.toDataURL('image/png')})}
+  }else urls.push({nome:etq.id||'etiqueta',url:$('#etqCanvas').toDataURL('image/png')});
+  return urls;
 }
-
-function etqImprimirAndroid(){
-  const w=+$('#etqW').value||40,h=+$('#etqH').value||30;
-  const url=$('#etqCanvas').toDataURL('image/png');
+async function etqSalvarPng(){
+  const cfg=etqSalvarCfg();
+  const urls=await etqTodasUrls(cfg);
+  try{
+    const files=[];
+    for(const u of urls){const blob=await (await fetch(u.url)).blob();files.push(new File([blob],'etiqueta_'+u.nome+'.png',{type:'image/png'}))}
+    if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:'Etiquetas'});return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  for(const u of urls){const a=document.createElement('a');a.href=u.url;a.download='etiqueta_'+u.nome+'.png';document.body.appendChild(a);a.click();a.remove()}
+}
+async function etqImprimirAndroid(){
+  const cfg=etqSalvarCfg();
+  const w=cfg.w,h=cfg.h;
+  const cp=Math.max(1,Math.min(20,parseInt($('#etqCopias').value)||1));
+  const urls=await etqTodasUrls(cfg);
+  const imgs=[];urls.forEach(u=>{for(let i=0;i<(etq.serie?cp:1);i++)imgs.push(u.url)});
   const st=document.createElement('style');st.id='etqPageStyle';
-  st.textContent='@page{size:'+w+'mm '+h+'mm;margin:0}@media print{html,body{width:'+w+'mm;height:'+h+'mm}#print{width:'+w+'mm;height:'+h+'mm;overflow:hidden}#print img{display:block;width:'+w+'mm;height:'+h+'mm}}';
+  st.textContent='@page{size:'+w+'mm '+h+'mm;margin:0}@media print{html,body{width:'+w+'mm}#print{width:'+w+'mm;overflow:hidden}#print img{display:block;width:'+w+'mm;height:'+h+'mm;page-break-after:always;break-after:page}#print img:last-child{page-break-after:auto;break-after:auto}}';
   document.head.appendChild(st);
-  $('#print').innerHTML='<img src="'+url+'">';
+  $('#print').innerHTML=imgs.map(u=>'<img src="'+u+'">').join('');
   const limpa=()=>{st.remove();$('#print').innerHTML='';window.removeEventListener('afterprint',limpa)};
   window.addEventListener('afterprint',limpa);
-  setTimeout(()=>window.print(),150);
+  setTimeout(()=>window.print(),200);
 }
 window.etqImprimirAndroid=etqImprimirAndroid;
 window.abrirEtiquetaFicha=()=>abrirEtiqueta(cur.id,cur.d);
 window.abrirEtiquetaQr=()=>abrirEtiqueta(qrAtual.id,qrAtual.d);
 window.abrirEtiqueta=abrirEtiqueta;window.fecharEtiqueta=fecharEtiqueta;window.etqTamMudou=etqTamMudou;window.etqDesenhar=etqDesenhar;window.etqImprimir=etqImprimir;window.etqSalvarPng=etqSalvarPng;window.etqConectar=etqConectar;
+window.etqEscolheImg=etqEscolheImg;window.etqRemoveImg=etqRemoveImg;window.etqSerieNav=etqSerieNav;window.serieAbrir=serieAbrir;window.etqLivre=etqLivre;
 
 
 
 
 /* ---------- formulário ---------- */
 function fieldHTML(f,ro){
-  const v=cur.d[f.k],ts=cur.ts[f.k]?`<span class="ts">${hm(cur.ts[f.k])}</span>`:'';
+  const v=f.k==='situacao'?situ(cur):cur.d[f.k],ts=cur.ts[f.k]?`<span class="ts">${hm(cur.ts[f.k])}</span>`:'';
   const lab=`<label class="l">${f.l}${ts}</label>`;
   if(ro){
     let disp=Array.isArray(v)?(v.length?v.join(', '):'Nenhuma'):(v||'—');
@@ -3293,6 +3415,7 @@ async function finalizar(){
   if(!cur.assinUrl)faltando.push('Assinatura');
   if(faltando.length){toast('Preencha antes de finalizar: '+faltando.join(', '));return}
   cur.final=nowISO();cur.finalPor=perfil.nome+' '+perfil.sobrenome;
+  cur.d.situacao='Pronto';cur.ts.situacao=nowISO();
   logIt('Ficha finalizada por '+cur.finalPor);
   await dbPut(cur);renderForm();toast('Ficha finalizada ✔');
 }
@@ -3311,7 +3434,6 @@ function mostrarQrFixo(){
     $('#qrFixo').innerHTML=`<img src="${url}" style="max-width:100%;width:260px;border:1px dashed var(--bd);background:#fff">
       <div style="font-size:12px;color:var(--mut);margin:4px 0 8px">Etiqueta ${etqCfg().w} × ${etqCfg().h} mm</div>
       <button class="btn" style="margin:0 0 8px;padding:11px" onclick="abrirEtiquetaFicha()">🏷️ Imprimir etiqueta (impressora)</button>
-      <button class="btn g" style="margin:0 0 8px;padding:10px" onclick="pmocDaFicha()">📑 PMOC deste equipamento</button>
       <div class="row" style="gap:8px"><button class="btn g" style="margin:0;padding:10px" onclick="gerarEtiqueta()">🖨️ Folha</button><button class="btn g" style="margin:0;padding:10px" onclick="compartilharQrAtual()">📤 Compartilhar</button></div>`;
   };
   etqDesenhar();
