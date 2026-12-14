@@ -683,9 +683,12 @@ details.vmaq .body{padding:0 14px 14px}
   <section id="estoqueView" class="hide">
     <div class="osBar"><div class="osTabs" id="esTabs"></div><button class="osLupa" onclick="abrirBuscaOS()" aria-label="Buscar">🔍</button></div>
     <button class="btn" style="margin-top:0" onclick="esNovo()">＋ Adicionar material ao estoque</button>
-    <div class="card" style="margin-top:12px"><input id="esBusca" placeholder="Filtrar o estoque (ex.: compressor 60.000)" oninput="esFiltra()" style="width:100%">
+    <button class="btn g" style="margin-top:8px" onclick="esOSGuardar()">✅ Guardar item pronto da OS no estoque</button>
+    <div class="card" style="margin-top:12px"><div id="esOS"></div></div>
+    <div class="card" style="margin-top:12px"><div class="bsGrp" style="margin-top:0">📦 MATERIAL AVULSO</div><input id="esBusca" placeholder="Filtrar o estoque (ex.: compressor 60.000)" oninput="esFiltra()" style="width:100%">
       <div class="chk" id="esChips" style="margin-top:10px"></div><div id="esList" style="margin-top:8px"></div></div>
   </section>
+  <div id="esPick" class="hide" style="position:fixed;inset:0;background:rgba(10,25,40,.55);z-index:150;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)esOSFechar()"><div style="background:var(--card);width:100%;max-width:480px;max-height:80vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))"><h2 style="margin-top:0">Guardar no estoque</h2><p style="font-size:13px;color:var(--mut);margin-top:0">Itens prontos na Ordem de Serviço. Toque para guardar só com o local — os detalhes ficam na OS.</p><div id="esPickList"></div><button class="btn g" onclick="esOSFechar()">Fechar</button></div></div>
   <section id="estoqueFormView" class="hide"><div id="esForm"></div></section>
 
   <section id="locView" class="hide">
@@ -1303,7 +1306,7 @@ $('#btnBack').onclick=voltarTela;
 
 /* botão voltar do celular: volta de tela em vez de fechar o app */
 (function(){
-  const OVERLAYS=['drawer','imgView','sigModal','etqModal','devModal','novModal','fotoSheet','dmFotoSheet','lcFotoSheet','esFotoSheet'];
+  const OVERLAYS=['drawer','imgView','sigModal','etqModal','devModal','novModal','fotoSheet','dmFotoSheet','lcFotoSheet','esFotoSheet','esPick'];
   let armado=false,t=null;
   const empurra=()=>{try{history.pushState({app:1},'')}catch(e){}};
   try{history.replaceState({app:0},'');}catch(e){}
@@ -1600,8 +1603,9 @@ $('#qrIdInput').addEventListener('keydown',e=>{if(e.key==='Enter')buscarParaQr()
    Preencha BUSCA_TEC_URL com a URL da função "buscaTecnica" depois do deploy.
 ======================================================== */
 const BUSCA_TEC_URL='';
-const APP_VERSAO='2026-12-10';
+const APP_VERSAO='2026-12-13';
 const NOVIDADES=[
+  ['📋','Estoque agora mostra as peças avulsas sem destino da Ordem de Serviço e permite guardar itens prontos só com o local'],
   ['🧭','Novo layout: menu lateral (⋮), início simplificado e abas na Ordem de Serviço (Registrados, Em manutenção, Prontos, Localização, Estoque)'],
   ['📦','Estoque de material com entradas/saídas e busca por lupa (ex.: "compressor 60.000")'],
   ['🏷️','Etiquetas em série e opção de trocar o QR por uma imagem ajustada à impressora'],
@@ -2544,11 +2548,19 @@ async function esCarregar(){
   esLista=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.tipo||'').localeCompare(b.tipo||'','pt-BR')||(a.descricao||'').localeCompare(b.descricao||'','pt-BR'));
   return esLista;
 }
+function noEstoqueOS(r){
+  const d=r.d||{};
+  if(d.noEstoque==='Sim')return true;
+  if(d.noEstoque==='Não')return false;
+  return d.tipoCadastro==='Peça avulsa'&&!r.usadoEm&&d.danificado!=='Sim';
+}
+function esOSLista(){return (equipCache||[]).filter(noEstoqueOS)}
 async function abrirEstoque(){
   view('estoque');$('#esList').innerHTML='<small style="color:var(--mut)">Carregando…</small>';
-  try{await esCarregar();esFiltra()}catch(e){$('#esList').innerHTML='<small style="color:var(--no)">Não foi possível carregar.</small>';esErro(e)}
+  try{try{equipCache=await dbAll()}catch(e){}await esCarregar();esFiltra()}catch(e){$('#esList').innerHTML='<small style="color:var(--no)">Não foi possível carregar.</small>';esErro(e)}
 }
 function esFiltra(){
+  esOSRender();
   const q=(($('#esBusca')||{}).value||'').trim();
   const l=esLista.filter(r=>(!esTipoFiltro||r.tipo===esTipoFiltro)&&(!q||buscaCasa(q,[r.id,r.tipo,r.descricao,r.capacidade,r.local,r.obs].join(' '))));
   const tipos=[...new Set(esLista.map(r=>r.tipo).filter(Boolean))];
@@ -2557,6 +2569,31 @@ function esFiltra(){
     ${r.fotos&&r.fotos[0]?`<img src="${r.fotos[0]}">`:`<div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:22px">${ES_ICO[r.tipo]||'📦'}</div>`}
     <div style="min-width:0"><b>${esc(r.id)} · ${esc(r.tipo||'Material')}</b><small>${esc([r.descricao,r.capacidade,r.local].filter(Boolean).join(' · ')||'sem descrição')}</small></div>
     <span class="esQtd ${esClasse(r)}">${esQtdFmt(r)}</span></div>`).join(''):'<small style="color:var(--mut)">Nenhum item no estoque.</small>';
+}
+function esOSRender(){
+  const q=(($('#esBusca')||{}).value||'').trim();
+  const l=esOSLista().filter(r=>!q||buscaCasa(q,[r.id,r.d.tipo,r.d.modelo,r.d.comp_modelo,r.d.capacidade,r.d.estoqueLocal].join(' ')));
+  const el=$('#esOS');if(!el)return;
+  el.innerHTML=`<div class="bsGrp" style="margin-top:0">📋 DA ORDEM DE SERVIÇO (${l.length})</div>`+(l.length?l.map(r=>{const d=r.d||{};
+    return `<div class="item" onclick="openFicha('${r.id}')">${r.fotos&&r.fotos[0]?`<img src="${r.fotos[0].dataUrl}">`:'<div class="ph"></div>'}
+    <div style="min-width:0"><b>${esc(r.id)} · ${esc(d.tipo||'Equipamento')}</b><small>${esc([d.comp_modelo||d.modelo,d.capacidade,d.estoqueLocal&&('📍 '+d.estoqueLocal)].filter(Boolean).join(' · ')||'sem detalhes')}</small></div>
+    <button class="btn g" style="margin:0;padding:6px 10px;width:auto;font-size:12px" onclick="event.stopPropagation();esOSRetirar('${r.id}')">Retirar</button></div>`}).join(''):'<small style="color:var(--mut)">Nenhuma peça ou equipamento da OS guardado.</small>');
+}
+async function esOSMarcar(id,val,local){
+  try{const r=await dbGet(id);if(!r)return;r.d=r.d||{};r.d.noEstoque=val;if(local!==undefined)r.d.estoqueLocal=local;
+    await dbPut(r);equipCache=await dbAll();esFiltra();toast(val==='Sim'?'Guardado no estoque.':'Retirado do estoque.')}catch(e){esErro(e)}
+}
+function esOSRetirar(id){if(confirm('Retirar '+id+' do estoque?'))esOSMarcar(id,'Não')}
+function esOSGuardar(){
+  const l=(equipCache||[]).filter(r=>!noEstoqueOS(r)&&(r.d&&(r.d.situacao==='Pronto'||r.final)));
+  $('#esPickList').innerHTML=l.length?l.map(r=>`<div class="item" onclick="esOSEscolher('${r.id}')"><div class="ph"></div><div><b>${esc(r.id)} · ${esc(r.d.tipo||'—')}</b><small>${esc(r.d.comp_modelo||r.d.modelo||'sem modelo')}</small></div></div>`).join(''):'<small style="color:var(--mut)">Nenhum item pronto fora do estoque.</small>';
+  $('#esPick').classList.remove('hide');
+}
+function esOSFechar(){$('#esPick').classList.add('hide')}
+function esOSEscolher(id){
+  const local=prompt('Onde ficou guardado? (ex.: Prateleira 3)','');
+  if(local===null)return;
+  esOSFechar();esOSMarcar(id,'Sim',(local||'').trim());
 }
 function esTipo(t){esTipoFiltro=t;esFiltra()}
 function esNovo(){
@@ -2678,7 +2715,7 @@ function buscaOSRodar(){
   if(!q){$('#bsRes').innerHTML=`<div class="card"><small style="color:var(--mut)">Digite o que procura. Exemplos:<br>• <b>compressor 60.000</b><br>• <b>placa split 12000</b><br>• <b>capacitor</b></small></div>`;return}
   const est=bsEstoque.filter(e=>buscaCasa(q,[e.id,e.tipo,e.descricao,e.capacidade,e.local,e.obs].join(' ')));
   const eq=equipCache.filter(r=>{const d=r.d||{};return buscaCasa(q,[r.id,d.tipoCadastro,d.tipo,d.modelo,d.capacidade,d.comp_modelo,d.gas,d.fase,d.numSerie,d.congOrigem,d.congDestino,d.local,situ(r)].join(' '))});
-  const disp=r=>r.d&&r.d.tipoCadastro==='Peça avulsa'&&!r.usadoEm&&r.d.danificado!=='Sim';
+  const disp=r=>r.d&&noEstoqueOS(r);
   const pecas=eq.filter(disp),outros=eq.filter(r=>!disp(r));
   const total=est.reduce((a,e)=>a+(Number(e.quantidade)||0),0);
   const itE=e=>`<div class="item" onclick="esAbrir('${e.id}')">${e.fotos&&e.fotos[0]?`<img src="${e.fotos[0]}">`:`<div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:22px">${ES_ICO[e.tipo]||'📦'}</div>`}<div style="min-width:0"><b>${esc(e.id)} · ${esc(e.tipo||'Material')}</b><small>${esc([e.descricao,e.capacidade,e.local].filter(Boolean).join(' · '))}</small></div><span class="esQtd ${esClasse(e)}">${(Number(e.quantidade)||0)>0?esQtdFmt(e):'sem estoque'}</span></div>`;
@@ -2689,7 +2726,7 @@ function buscaOSRodar(){
   if(!est.length&&!eq.length)h+=`<div class="card"><small style="color:var(--mut)">Nenhum resultado para “${esc(q)}”. Tente menos palavras ou só o tipo (ex.: compressor).</small></div>`;
   $('#bsRes').innerHTML=h;
 }
-Object.assign(window,{abrirEstoque,esFiltra,esTipo,esNovo,esAbrir,esCampo,esMover,esFoto,esFotoFecha,esFotoOrigem,esDelFoto,esExcluir,esEtiqueta,abrirBuscaOS,buscaOSRodar,esAbrirPorTexto});
+Object.assign(window,{esOSRetirar,esOSGuardar,esOSFechar,esOSEscolher,abrirEstoque,esFiltra,esTipo,esNovo,esAbrir,esCampo,esMover,esFoto,esFotoFecha,esFotoOrigem,esDelFoto,esExcluir,esEtiqueta,abrirBuscaOS,buscaOSRodar,esAbrirPorTexto});
 
 /* ========================================================
    ETIQUETA + IMPRESSORA BLUETOOTH (TSPL, 203 dpi = 8 pontos/mm)
