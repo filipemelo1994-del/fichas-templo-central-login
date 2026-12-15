@@ -267,10 +267,8 @@ details.vmaq .body{padding:0 14px 14px}
   * {-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html,body{padding:0!important;margin:0!important;height:auto!important;min-height:0!important}
   main{display:none!important}
-  #drawer,#esFotoSheet,#lcFotoSheet,#imgView,#dmFotoSheet,#sigModal,#etqModal,#devModal,#novModal,#fotoSheet,#splash,#updateBanner,.toast{display:none!important}
-  .vistPrint{height:274mm;display:flex;flex-direction:column;overflow:hidden;padding:0 2px}
-  .vistPrint table{font-size:6.6px!important}
-  @media (orientation:landscape){.vistPrint{height:184mm}.vistPrint table{font-size:8.5px!important}}
+  #drawer,#vistOri,#esPick,#esFotoSheet,#lcFotoSheet,#imgView,#dmFotoSheet,#sigModal,#etqModal,#devModal,#novModal,#fotoSheet,#splash,#updateBanner,.toast{display:none!important}
+  .vistPrint{page:vist;display:flex;flex-direction:column;overflow:hidden;padding:0 2px;box-sizing:border-box}
 }
 @page{margin:8mm}
 @page{margin:14mm 12mm}
@@ -689,6 +687,11 @@ details.vmaq .body{padding:0 14px 14px}
       <div class="chk" id="esChips" style="margin-top:10px"></div><div id="esList" style="margin-top:8px"></div></div>
   </section>
   <div id="esPick" class="hide" style="position:fixed;inset:0;background:rgba(10,25,40,.55);z-index:150;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)esOSFechar()"><div style="background:var(--card);width:100%;max-width:480px;max-height:80vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))"><h2 style="margin-top:0">Guardar no estoque</h2><p style="font-size:13px;color:var(--mut);margin-top:0">Itens prontos na Ordem de Serviço. Toque para guardar só com o local — os detalhes ficam na OS.</p><div id="esPickList"></div><button class="btn g" onclick="esOSFechar()">Fechar</button></div></div>
+  <div id="vistOri" class="hide" style="position:fixed;inset:0;background:rgba(10,25,40,.55);z-index:150;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target===this)vistOriFecha()"><div style="background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))">
+    <b style="display:block;text-align:center;margin-bottom:4px">Orientação da folha</b><small id="vistOriTxt" style="display:block;text-align:center;color:var(--mut);margin-bottom:10px"></small>
+    <button class="btn" onclick="vistOriEscolhe('retrato')">📄 Retrato (em pé)</button>
+    <button class="btn" onclick="vistOriEscolhe('paisagem')">🖼️ Paisagem (deitada) — recomendado</button>
+    <button class="btn g" onclick="vistOriFecha()">Cancelar</button></div></div>
   <section id="estoqueFormView" class="hide"><div id="esForm"></div></section>
 
   <section id="locView" class="hide">
@@ -1306,7 +1309,7 @@ $('#btnBack').onclick=voltarTela;
 
 /* botão voltar do celular: volta de tela em vez de fechar o app */
 (function(){
-  const OVERLAYS=['drawer','imgView','sigModal','etqModal','devModal','novModal','fotoSheet','dmFotoSheet','lcFotoSheet','esFotoSheet','esPick'];
+  const OVERLAYS=['drawer','imgView','sigModal','etqModal','devModal','novModal','fotoSheet','dmFotoSheet','lcFotoSheet','esFotoSheet','esPick','vistOri'];
   let armado=false,t=null;
   const empurra=()=>{try{history.pushState({app:1},'')}catch(e){}};
   try{history.replaceState({app:0},'');}catch(e){}
@@ -1603,8 +1606,9 @@ $('#qrIdInput').addEventListener('keydown',e=>{if(e.key==='Enter')buscarParaQr()
    Preencha BUSCA_TEC_URL com a URL da função "buscaTecnica" depois do deploy.
 ======================================================== */
 const BUSCA_TEC_URL='';
-const APP_VERSAO='2026-12-13';
+const APP_VERSAO='2026-12-15';
 const NOVIDADES=[
+  ['🖨️','Vistoria: escolha da orientação da folha (retrato/paisagem) e ajuste automático para caber em uma folha'],
   ['📋','Estoque agora mostra as peças avulsas sem destino da Ordem de Serviço e permite guardar itens prontos só com o local'],
   ['🧭','Novo layout: menu lateral (⋮), início simplificado e abas na Ordem de Serviço (Registrados, Em manutenção, Prontos, Localização, Estoque)'],
   ['📦','Estoque de material com entradas/saídas e busca por lupa (ex.: "compressor 60.000")'],
@@ -1918,6 +1922,18 @@ async function excluirVist(){
   try{await deleteDoc(doc(db,'vistorias',vist.id));toast('Vistoria excluída.');abrirVistorias()}catch(e){vistErro(e)}
 }
 function imprimirVist(){
+  let o='retrato';try{o=localStorage.getItem('vistOri')||'retrato'}catch(e){}
+  $('#vistOriTxt').textContent='Última escolha: '+(o==='paisagem'?'paisagem':'retrato');
+  $('#vistOri').classList.remove('hide');
+}
+function vistOriFecha(){$('#vistOri').classList.add('hide')}
+function vistOriEscolhe(o){vistOriFecha();try{localStorage.setItem('vistOri',o)}catch(e){}imprimirVistOri(o)}
+function imprimirVistOri(ori){
+  const land=ori==='paisagem';
+  const PW=land?297:210,PH=land?210:297,MG=6;
+  const hmm=PH-2*MG-1,wmm=PW-2*MG;
+  let st=document.getElementById('vistPageStyle');if(!st){st=document.createElement('style');st.id='vistPageStyle';document.head.appendChild(st)}
+  st.textContent='@page vist{size:A4 '+(land?'landscape':'portrait')+';margin:'+MG+'mm}.vistPrint{height:'+hmm+'mm}';
   const ms=vist.maquinas;
   const cel=v=>esc(v||'');
   const linhas=[
@@ -1950,11 +1966,20 @@ function imprimirVist(){
         <div style="border:1px solid #888;min-height:44px;padding:3px;font-size:9px">${cel(vist.obs)}</div>
         <div style="font-size:8px;color:#666;margin-top:3px">Registrado por ${cel(vist.criadoPor)}</div></div>
     </div>`:'<div style="font-size:9px;color:#666;text-align:right;margin-top:4px">Continua na próxima folha →</div>'}</div>`);}
-  $('#print').innerHTML=paginas.join('');
+  const P=$('#print');P.innerHTML=paginas.join('');
+  // ajusta o tamanho do texto para caber em uma folha (mede fora da tela, na largura real da página)
+  const sv=P.getAttribute('style')||'';
+  P.setAttribute('style','display:block;position:absolute;left:-9999px;top:0;width:'+wmm+'mm');
+  P.querySelectorAll('.vistPrint').forEach(pg=>{
+    const wr=pg.querySelector('table').parentElement,tb=pg.querySelector('table');
+    let f=land?9:8.5;
+    for(;f>4;f-=0.25){tb.style.fontSize=f+'px';if(pg.scrollHeight<=pg.clientHeight+1&&wr.scrollHeight<=wr.clientHeight+1)break}
+  });
+  P.setAttribute('style',sv);if(!sv)P.removeAttribute('style');
   const old=document.title;document.title='Vistoria_'+(vist.congregacao||'congregacao').replace(/\s+/g,'_');
   setTimeout(()=>{window.print();document.title=old},300);
 }
-window.addMaquina=addMaquina;window.removerMaquina=removerMaquina;window.excluirVist=excluirVist;window.imprimirVist=imprimirVist;
+window.addMaquina=addMaquina;window.removerMaquina=removerMaquina;window.excluirVist=excluirVist;window.imprimirVist=imprimirVist;window.vistOriFecha=vistOriFecha;window.vistOriEscolhe=vistOriEscolhe;
 /* ========================================================
    UTILITÁRIOS COMPARTILHADOS — datas, compressão de foto, assinatura na tela
    ======================================================== */
