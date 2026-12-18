@@ -675,10 +675,9 @@ details.vmaq .body{padding:0 14px 14px}
 
   <section id="vistoriasView" class="hide">
     <button class="btn" style="margin-top:0" onclick="novaVistoria()">＋ Nova vistoria</button>
-    <div class="card" style="margin-top:12px"><h2>🔎 Congregações</h2>
-      <input id="cgBusca" placeholder="Pesquisar congregação, responsável ou endereço" oninput="cgRender()" style="width:100%" autocomplete="off">
-      <div id="cgList" style="margin-top:8px"></div>
-      <div class="row" style="gap:8px;margin-top:8px"><button class="btn g" style="margin:0;padding:10px" onclick="cgEditar(null)">＋ Cadastrar</button><button class="btn g" style="margin:0;padding:10px" onclick="cgImpAbrir()">📥 Importar lista</button></div></div>
+    <div class="card" style="margin-top:12px;padding:10px 12px">
+      <input id="cgBusca" type="search" placeholder="🔍 Pesquisar congregação" oninput="cgRender()" style="width:100%" autocomplete="off">
+      <div id="cgList"></div></div>
     <div class="card" style="margin-top:12px"><h2>Vistorias de congregação</h2><div id="vistList"><small style="color:var(--mut)">Carregando…</small></div></div>
   </section>
 
@@ -1781,6 +1780,16 @@ let cgLista=[],cgEd=null;
 async function cgCarregar(){
   const sn=await getDocs(collection(db,'congregacoes'));
   cgLista=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR'));
+  // remove duplicados (mesmo nome): mantém o que tem mais dados
+  const vistos=new Map(),extras=[];
+  cgLista.forEach(c=>{const k=buscaNorm(c.nome),o=vistos.get(k);
+    if(!o){vistos.set(k,c);return}
+    const pts=x=>Object.keys(x).filter(f=>x[f]!==''&&x[f]!==undefined).length;
+    if(pts(c)>pts(o)){extras.push(o);vistos.set(k,c)}else extras.push(c)});
+  if(extras.length){
+    await Promise.all(extras.map(c=>deleteDoc(doc(db,'congregacoes',c.id)).catch(()=>{})));
+    cgLista=[...vistos.values()].sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR'));
+  }
   const dl=document.getElementById('listaCongregacoes');
   if(dl){const nomes=new Set([...dl.querySelectorAll('option')].map(o=>o.value));cgLista.forEach(c=>c.nome&&nomes.add(c.nome));
     dl.innerHTML=[...nomes].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(n=>`<option value="${esc(n)}">`).join('')}
@@ -1790,12 +1799,13 @@ function cgWa(t){let n=cgTel(t);if(!n)return '';if(n.length<=11)n='55'+n;return 
 function cgQuery(c){return (c.endereco||c.nome||'').trim()}
 function cgRender(){
   const q=(($('#cgBusca')||{}).value||'').trim(),el=$('#cgList');if(!el)return;
-  if(!cgLista.length){el.innerHTML='<small style="color:var(--mut)">Nenhuma congregação cadastrada ainda.</small><button class="btn" style="margin-top:8px" onclick="cgCarregarOficial()">📋 Carregar lista oficial ('+CG_OFICIAL.length+' congregações)</button>';return}
-  const l=cgLista.filter(c=>!q||buscaCasa(q,[c.nome,c.endereco,c.responsavel,c.telefone,c.telefone2,c.area&&('area '+c.area),c.empresa].join(' ')));
-  const mostra=l.slice(0,30);
-  el.innerHTML=(mostra.length?mostra.map(c=>`<div class="item" onclick="cgAbrir('${c.id}')"><div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--pri2);border-radius:50%;width:40px;height:40px">🏛️</div>
-    <div style="min-width:0"><b>${esc(c.nome||'Sem nome')}</b><small>${esc([c.responsavel&&('👤 '+c.responsavel),c.area&&('Área '+c.area),c.maquinas&&(c.maquinas+' máq.')].filter(Boolean).join(' · ')||c.endereco||'sem detalhes')}</small></div></div>`).join(''):'<small style="color:var(--mut)">Nenhuma congregação encontrada.</small>')
-    +(l.length>30?`<small style="color:var(--mut);display:block;margin-top:6px">Mostrando 30 de ${l.length} — refine a pesquisa.</small>`:'');
+  if(!q){el.innerHTML=cgLista.length?'':`<div style="margin-top:8px"><button class="btn" style="margin:0" onclick="cgCarregarOficial()">📋 Carregar lista oficial (${CG_OFICIAL.length} congregações)</button></div>`;return}
+  const l=cgLista.filter(c=>buscaCasa(q,[c.nome,c.endereco,c.responsavel,c.telefone,c.telefone2,c.area&&('area '+c.area),c.empresa].join(' ')));
+  const mostra=l.slice(0,15);
+  el.innerHTML='<div style="margin-top:6px">'+(mostra.length?mostra.map(c=>`<div class="item" onclick="cgAbrir('${c.id}')"><div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--pri2);border-radius:50%;width:40px;height:40px">🏛️</div>
+    <div style="min-width:0"><b>${esc(c.nome||'Sem nome')}</b><small>${esc([c.responsavel,c.area&&('Área '+c.area)].filter(Boolean).join(' · ')||c.endereco||'')}</small></div></div>`).join(''):'<small style="color:var(--mut)">Nenhuma congregação encontrada.</small>')
+    +(l.length>15?`<small style="color:var(--mut);display:block;margin-top:6px">Mostrando 15 de ${l.length} — digite mais para refinar.</small>`:'')
+    +`<div style="display:flex;gap:14px;margin-top:8px;font-size:13px"><a href="#" style="color:var(--pri)" onclick="cgEditar(null);return false">＋ Cadastrar</a><a href="#" style="color:var(--pri)" onclick="cgImpAbrir();return false">📥 Importar lista</a></div></div>`;
 }
 function cgAbrir(id){
   const c=cgLista.find(x=>x.id===id);if(!c)return;
@@ -1845,11 +1855,15 @@ function cgImpPrev(){
   const l=cgParse($('#cgiTxt').value);
   $('#cgiPrev').textContent=l.length?`${l.length} congregação(ões) reconhecida(s). Ex.: ${l[0].nome}${l[0].responsavel?' · '+l[0].responsavel:''}${l[0].telefone?' · '+l[0].telefone:''}`:'';
 }
+let cgBusy=false;
 async function cgGravarLote(l){
+  if(cgBusy)return;cgBusy=true;try{await cgGravarLote2(l)}finally{cgBusy=false}
+}
+async function cgGravarLote2(l){
   const porNome=new Map(cgLista.map(c=>[buscaNorm(c.nome),c.id]));let novos=0,atual=0;
   for(let i=0;i<l.length;i+=15){
     await Promise.all(l.slice(i,i+15).map(c=>{
-      const k=buscaNorm(c.nome),ex=porNome.get(k);const id=ex||doc(collection(db,'congregacoes')).id;
+      const k=buscaNorm(c.nome),ex=porNome.get(k);const id=ex||('c-'+k.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60));
       if(ex)atual++;else{novos++;porNome.set(k,id)}
       const d={nome:c.nome,atualizadoEm:Date.now()};
       ['endereco','responsavel','telefone','telefone2','area','cc','maquinas','empresa'].forEach(f=>{if(c[f]!==undefined&&c[f]!=='')d[f]=c[f]});
@@ -1962,7 +1976,11 @@ function renderVist(){
 function bindVist(ro){
   if(ro)return;
   const F=$('#vistForm');
-  $('#vCong').oninput=e=>{vist.congregacao=e.target.value;salvarVist()};
+  $('#vCong').oninput=e=>{vist.congregacao=e.target.value;
+    // se o nome bate com a lista de congregações, puxa o endereço (só quando o endereço ainda está vazio)
+    const c=cgLista.find(x=>buscaNorm(x.nome)===buscaNorm(e.target.value));
+    if(c&&c.endereco&&!(vist.endereco||'').trim()){setEndereco(c.endereco);toast('Endereço preenchido pela lista.')}
+    salvarVist()};
   $('#vData').onchange=e=>{vist.data=e.target.value;salvarVist()};
   $('#vEnd').oninput=e=>{vist.endereco=e.target.value;salvarVist()};
   $('#vObs').oninput=e=>{vist.obs=e.target.value;salvarVist()};
